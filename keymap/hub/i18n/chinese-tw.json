@@ -1,0 +1,2116 @@
+{
+  "version": "0.1.100",
+  "name": "繁體中文",
+  "common": {
+    "save": "儲存",
+    "saved": "已儲存",
+    "cancel": "取消",
+    "delete": "刪除",
+    "confirmDelete": "確認刪除？",
+    "close": "關閉",
+    "reset": "重設",
+    "confirmReset": "確認重設？",
+    "revert": "還原",
+    "confirmRevert": "確認還原？",
+    "clear": "清除",
+    "confirmClear": "確認清除？",
+    "refresh": "重新整理",
+    "refreshing": "正在重新整理…",
+    "disconnect": "中斷連線",
+    "loading": "載入中…",
+    "apply": "套用",
+    "notConfigured": "未設定",
+    "settingsLabel": "設定：",
+    "configuration": "設定",
+    "saving": "正在儲存…",
+    "back": "返回",
+    "exported": "已匯出",
+    "imported": "已匯入",
+    "load": "載入",
+    "confirmLoad": "確認載入？",
+    "labelPlaceholder": "標籤",
+    "noLabel": "（無標籤）",
+    "synced": "已同步",
+    "installed": "已安裝",
+    "edit": "編輯",
+    "done": "完成",
+    "findOnHub": "在 Hub 中尋找",
+    "searchPlaceholder": "搜尋 Pipette Hub（輸入 2 個或以上字元）…",
+    "findOnHubHint": "瀏覽 <hub>Pipette Hub</hub> 上已上傳的檔案。",
+    "sortByName": "名稱",
+    "importing": "正在匯入…",
+    "importedNamed": "已匯入 {{name}}",
+    "updatedNamed": "已更新 {{name}}",
+    "importBatchFailed_one": "{{count}} 個檔案匯入失敗：",
+    "importBatchFailed_other": "{{count}} 個檔案匯入失敗：",
+    "importBatchHubSyncFailed_one": "{{count}} 個檔案已儲存，但無法同步到 Hub：",
+    "importBatchHubSyncFailed_other": "{{count}} 個檔案已儲存，但無法同步到 Hub：",
+    "importSummary_one": "已匯入 {{count}} 個檔案（成功 {{success}}，失敗 {{failure}}）",
+    "importSummary_other": "已匯入 {{count}} 個檔案（成功 {{success}}，失敗 {{failure}}）"
+  },
+  "app": {
+    "title": "JLKB",
+    "deviceNotConnected": "未連接鍵盤",
+    "connecting": "正在連線{{dots}}",
+    "selectDevices": "選擇裝置",
+    "connectedTo": "已連線至 {{name}}",
+    "udevHelp": "如果在 Linux 上找不到裝置，請確認已安裝 udev 規則。詳情請參閱 Vial 使用者手冊。",
+    "connectDevice": "連接裝置",
+    "loadDummy": "從 JSON 檔案載入…",
+    "keyboardTab": "裝置",
+    "fileTab": "檔案",
+    "analyzeTab": "分析",
+    "loadPipetteFile": "載入 .pipette 檔案…",
+    "loadPipetteFileDescription": "開啟 .pipette 檔案進行離線編輯。除燈光和矩陣測試器外，所有功能皆可使用。",
+    "noSavedFiles": "沒有已儲存的檔案",
+    "selectKeyboard": "選擇本機儲存的檔案",
+    "fileCount": "{{count}} 個存檔"
+  },
+  "loading": {
+    "protocol": "正在讀取裝置資訊",
+    "definition": "正在載入定義",
+    "keymap": "正在載入鍵位映射",
+    "macros": "正在載入巨集",
+    "dynamicEntries": "正在載入功能",
+    "settings": "正在載入設定",
+    "migrating": "正在移轉快照",
+    "migratingEntry": "正在移轉快照（{{current}}/{{total}}）"
+  },
+  "editor": {
+    "autoAdvance": "自動前進",
+    "viewMatrix": {
+      "label": "檢視矩陣",
+      "edit": "編輯",
+      "done": "完成",
+      "rowLabel": "行",
+      "colLabel": "列",
+      "blankOption": "—",
+      "wires": "連線",
+      "notice": "檢視矩陣僅存在於 Pipette，不會變更鍵盤上的任何內容。自訂位置只會改變 Pipette 走訪按鍵的順序——自動前進（包括按鍵彈出視窗的下一個按鍵）、Shift+點擊範圍選取，以及多鍵貼上。連線疊加層會隨之重繪，但鍵盤的實際矩陣佈線保持不變。"
+    },
+    "keymap": {
+      "title": "鍵位映射",
+      "layer": "層 {{number}}",
+      "layerLabel": "層",
+      "collapseLayers": "摺疊層",
+      "expandLayers": "展開層",
+      "selectKey": "點擊按鍵以編輯",
+      "tapHoldSettings": "點按-長按設定",
+      "tapHoldLabel": "點按-長按",
+      "mouseKeysSettings": "滑鼠鍵設定",
+      "mouseKeysLabel": "滑鼠鍵",
+      "magicSettings": "Magic 設定",
+      "magicLabel": "Magic",
+      "graveEscapeSettings": "Grave Escape 設定",
+      "graveEscapeLabel": "Grave Escape",
+      "autoShiftSettings": "自動 Shift 設定",
+      "autoShiftLabel": "自動 Shift",
+      "oneShotKeysSettings": "單次按鍵設定",
+      "oneShotKeysLabel": "單次按鍵",
+      "comboSettings": "組合鍵",
+      "comboLabel": "組合鍵",
+      "qmkSettingsSaveFailed": "設定儲存失敗。請檢查連線後再試。",
+      "previousLayers": "上一層",
+      "nextLayers": "下一層",
+      "layerN": "層 {{n}}",
+      "layerPreview": "預覽 - {{label}}",
+      "undo": "復原",
+      "redo": "重做",
+      "zoomIn": "放大",
+      "zoomOut": "縮小",
+      "copySelected": "貼上所選（{{count}}）",
+      "clickToPaste": "點擊按鍵以貼上",
+      "pickerHint": "Ctrl+點擊：多重選取 / Shift+點擊：範圍選取 → 點擊按鍵以貼上",
+      "pickerDoubleClickHint": "再次雙擊同一按鍵或按 Enter 關閉",
+      "keyboardTab": "鍵盤",
+      "tabReorder": {
+        "hint": "拖曳分頁或使用 ←/→ 重新排序 · Enter 完成",
+        "moved": "已將 {{name}} 移到第 {{position}} 個位置，共 {{total}} 個",
+        "resetLabel": "還原預設分頁順序",
+        "resetDone": "已還原預設分頁順序"
+      },
+      "pickerSourceCurrent": "目前",
+      "pickerSourceFile": "檔案",
+      "pickerLoadFile": "從 .pipette 載入…",
+      "pickerNoSavedFiles": "沒有已儲存的鍵盤",
+      "pickerNoEntries": "沒有已儲存的鍵位映射",
+      "pickerBackToFiles": "← 檔案",
+      "pickerSourceDevice": "裝置",
+      "pickerNoDevices": "沒有連接其他鍵盤",
+      "pickerProbing": "正在讀取鍵盤…",
+      "pickerProbeError": "讀取鍵盤失敗",
+      "pickerBackToDevices": "← 裝置",
+      "pickerCurrentState": "目前狀態",
+      "pickerSavedFiles": "本機儲存的檔案",
+      "keyPopover": {
+        "keyTab": "按鍵",
+        "codeTab": "代碼",
+        "searchPlaceholder": "搜尋鍵碼…",
+        "noResults": "找不到鍵碼",
+        "hexLabel": "十六進位碼",
+        "hexManual": "以十六進位手動指派鍵碼",
+        "qmkLabel": "鍵碼：{{value}}",
+        "modMask": "修飾鍵遮罩",
+        "modTap": "修飾鍵-點按",
+        "lt": "LT",
+        "shT": "SH_T",
+        "lm": "LM",
+        "layerLabel": "層",
+        "keySelected": "已選取：{{key}}",
+        "clickToClose": "點擊以套用並關閉，或按 Enter",
+        "undo": "復原",
+        "redo": "重做"
+      }
+    },
+    "layout": {
+      "title": "佈局",
+      "options": "佈局選項",
+      "preview": "預覽"
+    },
+    "macro": {
+      "title": "巨集",
+      "memoryUsage": "記憶體：{{used}} / {{total}} 位元組",
+      "addAction": "新增動作",
+      "text": "文字",
+      "tap": "點按",
+      "down": "按下",
+      "up": "放開",
+      "delay": "延遲",
+      "record": "錄製",
+      "stopRecording": "停止",
+      "editTitle": "M{{index}}",
+      "textEditor": "文字編輯器",
+      "textEditorTitle": "編輯巨集（文字）",
+      "invalidJson": "JSON 格式無效",
+      "addKeycode": "新增鍵碼",
+      "deleteKeycode": "刪除鍵碼",
+      "editAction": "編輯動作",
+      "asciiOnly": "僅支援 ASCII 字元（A-Z、0-9、符號）",
+      "unlockClickAgain": "解鎖後，再次點擊巨集按鍵以開啟編輯器。",
+      "unlockWarning": "請勿在巨集中儲存密碼或敏感資訊，因為它們可能被重播或分享。",
+      "invalidMacroEntry": "索引 {{index}} 處的巨集無效"
+    },
+    "lighting": {
+      "title": "燈光",
+      "backlight": "背光",
+      "rgblight": "RGB 燈光",
+      "brightness": "亮度",
+      "effect": "效果",
+      "speed": "速度",
+      "breathing": "呼吸",
+      "hue": "色相",
+      "saturation": "飽和度",
+      "value": "明度",
+      "hex": "HEX",
+      "noLighting": "此鍵盤不支援燈光控制。",
+      "colorPicker": {
+        "label": "色彩選擇器",
+        "palette": "調色盤",
+        "hsv": "HSV"
+      }
+    },
+    "rgbIndicator": {
+      "title": "RGB 指示燈",
+      "index": "索引",
+      "count": "數量",
+      "brightness": "亮度",
+      "apply": "套用",
+      "sync": "同步",
+      "syncAll": "全部同步",
+      "realTimeSync": "即時同步",
+      "colorWheel": "色輪",
+      "systemIndicators": "系統指示燈",
+      "layerIndicators": "層指示燈",
+      "timeout": "逾時",
+      "capsLock": "大寫鎖定",
+      "capsLockDesc": "大寫鎖定開啟時 LED 亮起",
+      "numLock": "數字鎖定",
+      "numLockDesc": "數字鎖定開啟時 LED 亮起",
+      "scrollLock": "捲動鎖定",
+      "scrollLockDesc": "捲動鎖定開啟時 LED 亮起",
+      "layer": "層",
+      "layerHint": "層作用時點亮一個 LED",
+      "sleepTimeout": "睡眠逾時",
+      "timeoutHint": "鍵盤閒置後指示燈 LED 會關閉",
+      "seconds": "秒",
+      "minute": "分鐘",
+      "minutes": "分鐘",
+      "never": "永不",
+      "timeoutNeverDesc": "指示燈會保持亮起，直到手動關閉。",
+      "timeoutDesc": "指示燈會在無操作 {{seconds}} 秒後關閉。"
+    },
+    "tapDance": {
+      "title": "點按舞",
+      "onTap": "點按時",
+      "onHold": "長按時",
+      "onDoubleTap": "雙擊時",
+      "onTapHold": "點按長按時",
+      "tappingTerm": "點按判定時間（毫秒）",
+      "hint": "在鍵位映射中使用 TD({{index}}) 設定此動作",
+      "editTitle": "TD({{index}})",
+      "editJson": "編輯 JSON",
+      "jsonEditorTitle": "編輯 JSON",
+      "invalidJson": "JSON 格式無效",
+      "unknownKeycode": "未知鍵碼：{{keycode}}",
+      "invalidTappingTerm": "點按判定時間必須是 0 到 10000 之間的數字",
+      "applyFailed": "套用變更失敗"
+    },
+    "combo": {
+      "title": "組合鍵",
+      "key": "按鍵 {{number}}",
+      "output": "輸出",
+      "editTitle": "組合鍵 - {{index}}",
+      "timeout": "逾時（毫秒）",
+      "selectEntry": "選擇要編輯的項目",
+      "settings": "組合鍵設定",
+      "invalidJson": "JSON 格式無效",
+      "unknownKeycode": "未知鍵碼：{{keycode}}",
+      "invalidEntry": "索引 {{index}} 處的項目無效"
+    },
+    "keyOverride": {
+      "title": "按鍵覆寫",
+      "triggerKey": "觸發鍵",
+      "replacementKey": "取代鍵",
+      "layers": "層",
+      "triggerMods": "觸發修飾鍵",
+      "negativeMods": "排除修飾鍵",
+      "suppressedMods": "抑制修飾鍵",
+      "options": "選項",
+      "enabled": "啟用",
+      "enableAll": "全部啟用",
+      "disableAll": "全部停用",
+      "editTitle": "按鍵覆寫 - {{index}}",
+      "modsOnly": "修飾鍵",
+      "settings": "按鍵覆寫設定",
+      "selectEntry": "選擇要編輯的項目",
+      "invalidJson": "JSON 格式無效",
+      "unknownKeycode": "未知鍵碼：{{keycode}}",
+      "invalidEntry": "索引 {{index}} 處的項目無效"
+    },
+    "altRepeatKey": {
+      "title": "替代重複鍵",
+      "lastKey": "上一個按鍵",
+      "altKey": "替代鍵",
+      "allowedMods": "允許的修飾鍵",
+      "options": "選項",
+      "enabled": "啟用",
+      "editTitle": "替代重複鍵 - {{index}}",
+      "settings": "替代重複鍵設定",
+      "selectEntry": "選擇要編輯的項目",
+      "invalidJson": "JSON 格式無效",
+      "unknownKeycode": "未知鍵碼：{{keycode}}",
+      "invalidEntry": "索引 {{index}} 處的項目無效"
+    },
+    "keyTester": {
+      "title": "按鍵測試"
+    },
+    "typingTest": {
+      "title": "打字測試",
+      "switchToTypingMode": "打字測試",
+      "exitTypingMode": "退出打字測試",
+      "restart": "重新開始",
+      "nextTest": "下一項測試",
+      "collapseSettings": "摺疊設定",
+      "expandSettings": "展開設定",
+      "keymapToggle": "鍵位映射",
+      "statsToggle": "測量",
+      "controlsToggle": "操作",
+      "hideKeymap": "隱藏鍵位映射",
+      "showKeymap": "顯示鍵位映射",
+      "hideStats": "隱藏測量",
+      "showStats": "顯示測量",
+      "hideControls": "隱藏操作",
+      "showControls": "顯示操作",
+      "saveUnnamedToggle": "儲存未命名",
+      "enableSaveUnnamed": "自動儲存未命名的結果",
+      "disableSaveUnnamed": "儲存結果需要名稱",
+      "section": {
+        "settings": "設定",
+        "data": "資料",
+        "view": "檢視"
+      },
+      "compare": {
+        "button": "比較",
+        "title": "比較",
+        "previous": "上一次",
+        "best": "最佳",
+        "average": "平均",
+        "pinned": "結果",
+        "off": "關閉",
+        "noResults": "尚無可固定的結果",
+        "colName": "名稱",
+        "colKeyboard": "鍵盤",
+        "colTime": "時間"
+      },
+      "wpm": "WPM",
+      "kpm": "KPM",
+      "accuracy": "準確率",
+      "kspc": "KSPC",
+      "time": "時間",
+      "words": "單字",
+      "lines": "行",
+      "chars": "字元",
+      "fontSize": "字型",
+      "correct": "正確",
+      "incorrect": "錯誤",
+      "loading": "載入中…",
+      "wordCount": "{{current}} / {{total}}",
+      "mode": {
+        "words": "單字",
+        "time": "時間",
+        "quote": "引文",
+        "fileImport": "文字",
+        "lines": "行"
+      },
+      "punctuation": "標點",
+      "numbers": "數字",
+      "weakSpotTraining": "弱點訓練模式",
+      "japaneseInputToggle": "日文輸入",
+      "romaji": {
+        "imeHint": "關閉作業系統輸入法以使用羅馬字輸入模式"
+      },
+      "kana": {
+        "imeHint": "關閉作業系統輸入法以使用假名輸入模式"
+      },
+      "romajiSettings": {
+        "title": "日文輸入設定",
+        "inputMethodLabel": "輸入方式",
+        "inputMethod": {
+          "direct": "直接",
+          "romaji": "羅馬字",
+          "kana": "假名"
+        },
+        "caseLabel": "顯示大小寫",
+        "case": {
+          "upper": "ROMAJI",
+          "capital": "Romaji",
+          "lower": "romaji"
+        },
+        "guideLinesLabel": "顯示行數",
+        "lineEndEnterLabel": "行尾需要按 Enter",
+        "lineEndEnterHint": "開啟時，行尾單字會保持直到按 Enter 確認。關閉時則像其他單字一樣自動前進。",
+        "guideLabel": "引導拼寫模式",
+        "guideHint": "僅用於顯示——輸入任何可接受的模式仍然正確",
+        "inputLabel": "可接受的輸入模式",
+        "inputHint": "關閉的模式將被拒絕；至少保持一個基礎系統啟用",
+        "style": {
+          "hepburn": "Hepburn（shi/chi）",
+          "kunrei": "Kunrei（si/ti）",
+          "c": "C 記法（ca）",
+          "q": "Q 記法（qu）",
+          "digraph": "二合字母（jya）",
+          "xSmall": "小 x（xa）",
+          "lSmall": "小 l（la）",
+          "w": "W 記法（wi）",
+          "v": "V 記法（va）",
+          "f": "F 記法（fa）",
+          "ye": "YE 記法（ye）",
+          "xn": "鼻音 x（xn）",
+          "nApos": "N 分隔符（n'）"
+        },
+        "styleTip": {
+          "hepburn": "し:shi じ:ji ち:chi つ:tsu ふ:fu しゃ:sha しゅ:shu しょ:sho じゃ:ja じゅ:ju じょ:jo ちゃ:cha ちゅ:chu ちょ:cho\nっし:sshi っち:cchi っち:tchi っつ:ttsu っふ:ffu っしゃ:ssha っちゃ:tcha っじゃ:jja",
+          "kunrei": "し:si じ:zi ち:ti つ:tu ふ:hu しゃ:sya しゅ:syu しょ:syo じゃ:zya じゅ:zyu じょ:zyo ちゃ:tya ちゅ:tyu ちょ:tyo\nっし:ssi っち:tti っつ:ttu っふ:hhu っしゃ:ssya っちゃ:ttya っじゃ:zzya",
+          "c": "か:ca く:cu こ:co し:ci せ:ce ちゃ:cya ちゅ:cyu ちょ:cyo ちぃ:cyi ちぇ:cye",
+          "q": "く:qu くぁ:qa くぃ:qi くぇ:qe くぉ:qo",
+          "digraph": "じゃ:jya じゅ:jyu じょ:jyo じぃ:jyi じぇ:jye",
+          "xSmall": "ぁ:xa ぃ:xi ぅ:xu ぇ:xe ぉ:xo ゃ:xya ゅ:xyu ょ:xyo ゎ:xwa ゕ:xka ゖ:xke ぃ:xyi ぇ:xye っ:xtu っ:xtsu",
+          "lSmall": "ぁ:la ぃ:li ぅ:lu ぇ:le ぉ:lo ゃ:lya ゅ:lyu ょ:lyo ゎ:lwa ゕ:lka ゖ:lke ぃ:lyi ぇ:lye っ:ltu っ:ltsu",
+          "w": "うぃ:wi うぃ:whi うぇ:we うぇ:whe うぉ:who うぁ:wha う:wu う:whu",
+          "v": "ゔ:vu ゔぁ:va ゔぃ:vi ゔぇ:ve ゔぉ:vo ゔゃ:vya ゔゅ:vyu ゔょ:vyo ゔぃ:vyi ゔぇ:vye",
+          "f": "ふぁ:fa ふぃ:fi ふぇ:fe ふぉ:fo ふゅ:fyu ふゃ:fya ふょ:fyo ふぁ:hwa ふぃ:hwi ふぇ:hwe ふぉ:hwo ふゅ:hwyu",
+          "ye": "いぇ:ye",
+          "xn": "ん:xn",
+          "nApos": "ん:n'"
+        }
+      },
+      "weakSpotSettings": {
+        "title": "弱點訓練模式",
+        "tokenJoin": "、",
+        "tokenOverflow": " +{{extra}}",
+        "notApplicableNote": "僅適用於單字和時間模式。",
+        "statusUnavailable": "歷史記錄尚未載入完成——暫無報告。",
+        "statusNoWeakSpots": "未偵測到弱點——很好！",
+        "statusActive": "偵測到弱點（{{tokenCount}} 個）：{{tokens}}",
+        "statusActiveNoTokens": "偵測到弱點。",
+        "description": "當某個字元（或羅馬字序列）錯誤 {{missThreshold}}+ 次時，即視為弱點；或者——當有計時資料時（{{minTimingSamples}}+ 個計時樣本）——輸入它的速度比你的典型節奏慢 {{slownessRatio}}×，或在 {{stallRatePercent}}%+ 的計時樣本中出現停頓（超過你節奏 {{stallMultiple}}× 的暫停）。",
+        "windowDescription": "偵測僅查看你最近 {{count}} 次符合的執行記錄。",
+        "windowDescriptionAll": "偵測會查看你的全部符合歷史。",
+        "decayDescription": "較早的錯誤權重較低——每 {{days}} 天權重減半。",
+        "biasDescription": "啟用後，約 {{percent}}% 的取樣單字來自你的弱點。",
+        "historyRetentionNote": "無論上述視窗和衰減設定為何，歷史記錄僅保留你最近 {{max}} 筆結果——更早的記錄已從偵測中完全移除。",
+        "sectionDetection": "偵測閾值",
+        "sectionWindow": "資料視窗",
+        "sectionSampling": "取樣",
+        "missThresholdLabel": "錯誤閾值（次數）",
+        "slownessRatioLabel": "慢速比（×）",
+        "stallRateLabel": "停頓率（%）",
+        "stallMultipleLabel": "停頓倍數（×）",
+        "minTimingSamplesLabel": "最少計時樣本",
+        "missWindowLabel": "滾動視窗（執行次數）",
+        "missWindowAll": "全部",
+        "decayLabel": "時間衰減（半衰期，天）",
+        "decayNone": "關閉",
+        "biasRatioLabel": "弱點單字佔比（%）",
+        "resetButton": "還原預設"
+      },
+      "quoteLength": {
+        "short": "短",
+        "medium": "中",
+        "long": "長",
+        "all": "全部"
+      },
+      "quoteSource": "—— {{source}}",
+      "nameResult": "為此結果命名",
+      "nameModal": {
+        "title": "命名結果"
+      },
+      "viewOnly": "打字檢視",
+      "exitViewOnly": "退出打字檢視",
+      "alwaysOnTop": "置頂",
+      "recordModalTitle": "錄製設定",
+      "recordStart": "開始",
+      "recordStop": "停止",
+      "monitorApp": {
+        "label": "監控應用程式"
+      },
+      "heatmap": {
+        "legend": "熱圖：最近 {{minutes}} 分鐘"
+      },
+      "closeHint": "點擊以開啟選單",
+      "recordingIndicator": "錄製中",
+      "resetSize": "預設大小",
+      "fitSize": "符合大小",
+      "opacity": "不透明度",
+      "opacityAria": "視窗不透明度",
+      "baseLayer": "層",
+      "modeLabel": "資料來源",
+      "pattern": "模式",
+      "units": "單位",
+      "unitsWords": "單位（單字）",
+      "unitsSec": "單位（秒）",
+      "unitsLines": "單位（行）",
+      "optionLabel": "選項",
+      "baseLayerShort": "基礎",
+      "heatmapWindow": "打字檢視熱圖視窗（分鐘）",
+      "heatmapWindowShort": "熱圖",
+      "heatmapWindowOption": "{{minutes}} 分鐘",
+      "consent": {
+        "title": "啟用打字分析記錄？",
+        "collectedHeading": "我們收集的內容",
+        "collectedItems": [
+          "每分鐘字元頻率",
+          "每鍵按下次數（列/行/層/鍵碼，點按與長按）",
+          "打字速度分佈（間隔百分位數）",
+          "作用中應用程式名稱（僅在監控應用程式開啟時；觀察到多個應用程式的分鐘會記錄為未知）"
+        ],
+        "notCollectedHeading": "我們不會收集的內容",
+        "notCollectedItems": [
+          "個別按鍵時間",
+          "文字內容 / 密碼 / 特定單字",
+          "視窗標題 / URL / 檔案路徑"
+        ],
+        "accept": "啟用"
+      },
+      "paused": "視窗失去焦點",
+      "layerNote": "僅追蹤 MO / LT / LM 層切換。其他層按鍵和進階功能可能不會反映。",
+      "language": {
+        "title": "資料來源",
+        "searchPlaceholder": "搜尋語言…",
+        "downloaded": "已下載",
+        "available": "可用",
+        "noResults": "沒有符合的語言",
+        "words": "{{count}} 個單字",
+        "lines": "{{count}} 行",
+        "loadingLanguage": "正在載入語言…",
+        "downloadFailed": "下載失敗",
+        "tabMonkeytype": "MonkeyType",
+        "tabTatoeba": "Tatoeba",
+        "tabFileImport": "檔案匯入",
+        "tabAozora": "青空文庫",
+        "import": "匯入 UTF-8 文字檔",
+        "importEmpty": "尚無匯入的文字",
+        "importFailed": "匯入失敗",
+        "importErrorNotUtf8": "僅支援 UTF-8 編碼的文字檔",
+        "importErrorTooLarge": "檔案過大（最大 5 MB）",
+        "importErrorEmpty": "檔案沒有可輸入的文字",
+        "importOverwritePrompt": "「{{name}}」已存在。要覆寫嗎？",
+        "confirmOverwrite": "覆寫",
+        "fileImportText": "匯入的文字",
+        "datasetUpdateAvailable": "單字清單有可用更新。",
+        "datasetUpdate": "更新",
+        "datasetUpdating": "更新中…",
+        "catalogSearchPlaceholder": "搜尋標題或作者…",
+        "catalogImportAction": "匯入",
+        "estimatedChars": "約 {{count}} 字元",
+        "catalogImportErrorDuplicate": "此標題的文字已存在",
+        "catalogImportErrorGeneric": "下載失敗（{{code}}）",
+        "catalogLoadFailed": "載入目錄失敗。請檢查網路連線後再試。",
+        "kanaRowLabel": "行",
+        "kanaRowGroupAriaLabel": "依作者讀音、五十音行篩選",
+        "kanaColumnGroupAriaLabel": "依作者讀音、五十音段篩選",
+        "romajiBadge": "羅馬字",
+        "romajiFilter": "僅顯示羅馬字輸入項目"
+      },
+      "memory": {
+        "pause": "暫停",
+        "resumeButton": "繼續",
+        "resumeTitle": "繼續已儲存的測試？",
+        "resumeBody": "你在第 {{current}} 個單字處暫停，共 {{total}} 個。要從那裡繼續，還是重新開始？",
+        "resume": "繼續",
+        "restart": "重新開始"
+      },
+      "history": {
+        "title": "歷史記錄",
+        "retentionNote": "保留最多 {{max}} 筆最近結果",
+        "bestWpm": "最佳",
+        "avgWpm": "平均",
+        "last10Avg": "最近 10 次",
+        "totalTests": "測試次數",
+        "avgAccuracy": "平均準確率",
+        "avgHold": "平均按鍵保持",
+        "avgHoldAbbr": "AKH",
+        "date": "日期",
+        "name": "名稱",
+        "unnamed": "未命名",
+        "mode": "模式",
+        "tabMonkeytype": "MonkeyType",
+        "tabTatoeba": "Tatoeba",
+        "tabAozora": "青空",
+        "tabFileImport": "檔案匯入",
+        "tabText": "文字",
+        "tabResults": "結果",
+        "tabAnalysis": "分析",
+        "viewTabsAriaLabel": "歷史檢視",
+        "sourceFilterLabel": "依來源篩選",
+        "periodFilterLabel": "依期間篩選",
+        "period1Week": "1 週",
+        "period1Month": "1 個月",
+        "period3Months": "3 個月",
+        "period1Year": "1 年",
+        "periodAll": "全部時間",
+        "noResults": "尚無結果",
+        "pb": "個人最佳",
+        "allModes": "全部",
+        "filterMode": "依模式篩選",
+        "filterText": "依文字篩選",
+        "exportCsv": "匯出 CSV",
+        "delete": "刪除",
+        "accuracyTrendTitle": "準確率趨勢",
+        "wpmTrendTitle": "WPM 趨勢",
+        "trendBest": "最佳",
+        "trendWorst": "最差",
+        "trendAvg": "平均",
+        "conditionFilterLabel": "依條件篩選",
+        "conditionPunctuation": "+標點",
+        "conditionNumbers": "+數字",
+        "conditionRomaji": "+羅馬字",
+        "conditionKana": "+假名",
+        "conditionWeakSpot": "+弱點",
+        "conditionTatoeba": "Tatoeba",
+        "mistakeRankingTitle": "最多錯誤",
+        "mistakeRankingEmpty": "尚無錯誤記錄",
+        "errorMixTitle": "錯誤類型分佈",
+        "errorMixEmpty": "尚無符合條件的結果",
+        "errorMixColumnType": "類型",
+        "errorMixColumnYou": "你",
+        "errorMixColumnPopAvg": "人群平均",
+        "errorMixLabelSubstitution": "替換",
+        "errorMixLabelOmission": "遺漏",
+        "errorMixLabelInsertion": "多餘輸入",
+        "errorMixDescSubstitution": "替換是在某個位置輸入了與預期不同的字元。",
+        "errorMixAdviceSubstitution": "通常是相鄰按鍵混淆——在此鍵上稍微放慢速度，而不是一味追求速度。",
+        "errorMixDescOmission": "遺漏是完全跳過目標文字中的某個字元——沒有輸入任何內容。",
+        "errorMixAdviceOmission": "通常是按鍵過快——檢查此鍵是否需要比周圍按鍵更大的行程或力度。",
+        "errorMixDescInsertion": "多餘輸入是輸入了目標文字中不存在的額外字元。",
+        "errorMixAdviceInsertion": "通常是誤觸雙擊——注意此鍵是否在你無意時重複觸發。",
+        "timeline": {
+          "modalTitle": "按鍵時間軸",
+          "openButton": "開啟按鍵時間軸",
+          "linkLabel": "時間軸",
+          "loading": "正在載入時間軸…",
+          "error": "無法載入此回合的按鍵記錄。",
+          "partialBadge": "部分",
+          "stats": {
+            "wordPace": "單字節奏",
+            "runWpm": "WPM",
+            "accuracy": "準確率",
+            "overlap": "重疊",
+            "duration": "持續時間",
+            "kpm": "按鍵/分鐘",
+            "durationSeconds": "{{s}} 秒",
+            "avgHold": "平均按鍵保持",
+            "avgHoldTooltip": "按鍵被按住的平均時間（按下到放開），以毫秒為單位。"
+          },
+          "legend": {
+            "normal": "正常按鍵",
+            "mistake": "錯誤",
+            "overlap": "重疊",
+            "overlapTooltip": "在上一個按鍵放開之前按下",
+            "unjudged": "未判定",
+            "unjudgedTooltip": "無正確性資料",
+            "blank": "暫停",
+            "blankTooltip": "壓縮顯示",
+            "leadIn": "此單字前的暫停",
+            "blankLine": "暫停",
+            "blankLineTooltip": "超過 250ms，壓縮顯示",
+            "leadInLine": "此行前的暫停",
+            "correctedNote": "錯誤標記包括提交前已更正的按鍵——一個單字可能顯示標記但仍為 100% 準確率。",
+            "infoAriaLabel": "圖例說明"
+          },
+          "axisNote": "暫停在此軸上會壓縮顯示；顯示的每個持續時間仍然是真實值。",
+          "correlationUnreliable": "此回合的正確性標記可能不可靠——部分輸入經過輸入法組字。",
+          "zoom": {
+            "label": "縮放",
+            "aria": "時間軸縮放"
+          },
+          "tooltip": {
+            "releaseUnobserved": "未觀察到放開",
+            "overlapYes": "與上一個按鍵重疊",
+            "overlapNo": "未重疊",
+            "overlapUnknown": "重疊未知",
+            "mistake": "錯誤（可能已更正）",
+            "unjudged": "未判定",
+            "correct": "正確",
+            "offset": "+{{ms}}ms",
+            "blankDuration": "暫停：{{ms}}ms",
+            "leadInDuration": "單字前暫停：{{ms}}ms",
+            "leadInLineDuration": "行前暫停：{{ms}}ms"
+          },
+          "line": {
+            "indexAria": "第 {{n}} 行",
+            "romajiAria": "羅馬字：{{text}}"
+          }
+        }
+      },
+      "results": {
+        "mistakesLabel": "錯誤",
+        "errorSubstitutions": "替換 {{count}}",
+        "errorOmissions": "遺漏 {{count}}",
+        "errorInsertions": "多餘輸入 {{count}}",
+        "timelineConsentHint": "啟用打字記錄以在此處查看按鍵時間軸。",
+        "missedBarTypedLine": "實際輸入：{{chars}}",
+        "missedBarCorrectedLine": "已用退格鍵更正：{{count}}",
+        "missedBarMovedOnLine": "未更正繼續：{{count}}",
+        "missedBarNoDetail": "此回合無逐鍵詳細資料"
+      }
+    },
+    "hoverDetails": {
+      "none": "無",
+      "on": "開",
+      "off": "關"
+    }
+  },
+  "error": {
+    "loadFailed": "載入佈局檔案失敗",
+    "saveFailed": "儲存佈局檔案失敗",
+    "exampleUid": "請設定唯一的 UID。",
+    "dummyMode": "虛擬模式",
+    "pipetteFileMode": "檔案模式",
+    "unsavedChanges": "未儲存的變更",
+    "vilV1NotSupported": "舊版資料格式。請連接鍵盤並開啟鍵位映射以進行移轉。",
+    "protocolVersion": "此鍵盤的 VIA 協定版本不受支援。請更新韌體。",
+    "exportKeymapCFailed": "匯出 keymap.c 檔案失敗",
+    "exportPdfFailed": "匯出鍵位映射 PDF 失敗",
+    "sideloadFailed": "載入 JSON 定義檔案失敗",
+    "sideloadInvalidDefinition": "鍵盤定義無效：缺少必要欄位（矩陣、佈局）",
+    "notVialCompatible": "此裝置可能不是 Vial 相容鍵盤。",
+    "deviceLoadFailed": "從鍵盤讀取資料失敗。請檢查 USB 線材並重新連接。",
+    "webhidUnsupported": "此瀏覽器不支援 WebHID。請使用 Chrome 或 Edge（需要 HTTPS）連接鍵盤。",
+    "deviceOpenFailed": "無法開啟鍵盤。可能有其他應用程式正在使用它，或存取被拒絕。請重新連接後再試。",
+    "deviceListFailed": "無法列出已連接的鍵盤。",
+    "applyRolledBack": "寫入鍵盤失敗。已還原先前的設定。",
+    "applyNotRolledBack": "寫入鍵盤失敗，且無法還原先前的設定。請重新連接鍵盤並載入已儲存的快照。"
+  },
+  "warning": {
+    "echoDetected": "偵測到通訊錯誤。請檢查 USB 線材並重新連接裝置。",
+    "partialLoad": "部分設定無法從鍵盤讀取。請重新連接後再試。"
+  },
+  "keycodes": {
+    "basic": "基本",
+    "iso": "ISO",
+    "jis": "JIS",
+    "international": "國際",
+    "language": "語言",
+    "layers": "層",
+    "behavior": "行為",
+    "modifiers": "修飾鍵",
+    "lighting": "燈光",
+    "system": "系統",
+    "tapDance": "點按-長按 / 點按舞",
+    "macro": "巨集",
+    "jlkb": "旋鈕/新按鍵",
+    "combo": "組合鍵",
+    "keyOverride": "按鍵覆寫",
+    "altRepeatKey": "替代重複鍵",
+    "settingsNote": "這些功能適用於整個鍵盤，無法指派到個別按鍵。",
+    "macroMoreActions": "+{{count}} 更多",
+    "user": "使用者",
+    "midi": "MIDI",
+    "group": {
+      "characters": "字元",
+      "editing": "編輯",
+      "modifiers": "修飾鍵",
+      "navigation": "導覽",
+      "function": "功能",
+      "lock": "鎖定",
+      "numpad": "數字鍵盤",
+      "system": "系統",
+      "shifted": "Shift 符號",
+      "internal": "內部",
+      "magic": "Magic",
+      "audio": "音訊與音樂",
+      "haptic": "觸覺回饋",
+      "mode": "模式",
+      "autoShift": "自動 Shift",
+      "comboKeys": "按鍵",
+      "keyOverrideKeys": "按鍵",
+      "altRepeatKeyKeys": "按鍵",
+      "capsWord": "大寫單字",
+      "tappingTerm": "動態點按判定時間",
+      "autocorrect": "自動更正",
+      "leader": "Leader",
+      "boot": "啟動",
+      "osm": "單次修飾鍵",
+      "oneShotControl": "單次控制",
+      "modMask": "修飾鍵遮罩",
+      "modTap": "修飾鍵-點按",
+      "modSpecial": "特殊",
+      "backlight": "背光",
+      "rgbLighting": "RGB 燈光",
+      "rgbMatrix": "RGB 矩陣",
+      "systemControl": "系統",
+      "app": "應用程式",
+      "browser": "瀏覽器",
+      "mediaPlayback": "媒體",
+      "mouse": "滑鼠",
+      "lockingKeys": "鎖定鍵",
+      "layerSpecial": "特殊",
+      "layerMO": "MO – 瞬時",
+      "layerDF": "DF – 預設層",
+      "layerPDF": "PDF – 持久預設層",
+      "layerTG": "TG – 切換",
+      "layerTT": "TT – 點按切換",
+      "layerOSL": "OSL – 單次層",
+      "layerTO": "TO – 開啟層",
+      "layerLT": "LT – 層點按",
+      "layerLM": "LM – 層修飾鍵",
+      "macroDM": "動態巨集",
+      "midiNotes": "音符",
+      "midiOctave": "八度",
+      "midiTranspose": "移調",
+      "midiVelocity": "力度",
+      "midiChannel": "通道",
+      "midiControl": "控制",
+      "swapHands": "交換手",
+      "sequencer": "音序器",
+      "joystick": "搖桿",
+      "ledMatrix": "LED 矩陣"
+    }
+  },
+  "unlock": {
+    "title": "解鎖鍵盤",
+    "instructions": "按住反白按鍵以解鎖。",
+    "hint": "若要取消，請拔下並重新插入鍵盤。",
+    "progress": "進度：{{current}} / {{total}}",
+    "cancel": "取消"
+  },
+  "fileIO": {
+    "loadLayout": ".vil",
+    "sideloadJson": "側載 JSON",
+    "importing": "正在匯入…",
+    "exporting": "正在匯出…",
+    "importSuccess": "匯入完成",
+    "uidMismatchConfirm": "此佈局檔案是為其他鍵盤建立的。仍要載入嗎？"
+  },
+  "statusBar": {
+    "autoAdvance": "自動前進",
+    "locked": "已鎖定",
+    "unlocked": "已解鎖",
+    "typingGroup": "打字：",
+    "typingViewShort": "檢視",
+    "typingTestShort": "測試",
+    "typingTestExitShort": "退出測試",
+    "typingRecordShort": "錄製",
+    "sync": {
+      "pending": "待同步",
+      "syncing": "同步中…",
+      "synced": "已同步",
+      "error": "錯誤",
+      "partial": "部分同步"
+    }
+  },
+  "security": {
+    "lock": "鎖定",
+    "unlock": "解鎖",
+    "lockRecConfirmTitle": "關閉錄製並鎖定？",
+    "lockRecConfirmBody": "錄製已開啟。鎖定鍵盤會關閉錄製。"
+  },
+  "theme": {
+    "label": "主題",
+    "light": "淺色",
+    "dark": "深色",
+    "system": "跟隨系統"
+  },
+  "themePacks": {
+    "manageRow": "主題包管理",
+    "title": "主題包",
+    "import": "匯入主題包",
+    "parseError": "解析檔案失敗",
+    "selectTheme": "選擇 {{name}}",
+    "hubEmpty": "Hub 上沒有符合的主題包",
+    "preview": "預覽",
+    "previewing": "預覽中"
+  },
+  "layout": {
+    "keyboardLayout": "按鍵標籤",
+    "exportAllPdf": "全部",
+    "exportCurrentPdf": "目前",
+    "pdfFooterLabel": ".pdf"
+  },
+  "layoutStore": {
+    "title": "資料",
+    "noSavedLayouts": "沒有已儲存的佈局",
+    "saveFailed": "儲存佈局失敗",
+    "maxEntriesReached": "已達到最大儲存佈局數（30）。請刪除現有項目以儲存新佈局。",
+    "loadFailed": "載入佈局失敗",
+    "delete": "刪除",
+    "import": "匯入",
+    "export": "匯出",
+    "confirmOverwrite": "要覆寫嗎？",
+    "exportVil": ".vil",
+    "exportKeymapC": ".c",
+    "exportPdf": ".pdf",
+    "versionPrefix": "v{{version}} - "
+  },
+  "analyzeFilterStore": {
+    "title": "已儲存的搜尋條件",
+    "tabSave": "儲存",
+    "selectKeyboard": "選擇鍵盤以管理已儲存的條件。",
+    "saveFailed": "儲存搜尋條件失敗",
+    "loadFailed": "載入搜尋條件失敗",
+    "unsupportedVersion": "此已儲存的條件由較新版本的 Pipette 建立，無法載入。",
+    "maxEntriesReached": "已達到最大儲存條件數（{{max}}）。請刪除現有項目以儲存新條件。",
+    "csv": ".csv",
+    "empty": "尚無已儲存的條件。",
+    "confirmOverwrite": "要覆寫嗎？"
+  },
+  "sync": {
+    "googleAccount": "Google 帳戶",
+    "connected": "已連接",
+    "signOut": "中斷連線",
+    "confirmDisconnect": "要中斷連線嗎？",
+    "disconnectHubWarning": "Pipette Hub 也將中斷連線。",
+    "signIn": "連接",
+    "authenticating": "正在等待驗證…",
+    "authFailed": "驗證失敗。請重試。",
+    "encryptionPassword": "同步加密密碼",
+    "passwordSet": "密碼已設定",
+    "passwordPlaceholder": "輸入加密密碼",
+    "setPassword": "設定密碼",
+    "passwordTooWeak": "密碼強度不足",
+    "passwordSetFailed": "設定密碼失敗",
+    "changePassword": "變更密碼",
+    "changePasswordInfo": "所有已同步的資料將使用新密碼重新加密。",
+    "changingPassword": "正在變更密碼…",
+    "settingPassword": "正在設定密碼…",
+    "samePassword": "新密碼必須與目前密碼不同。",
+    "changePasswordUndecryptable": "部分檔案無法解密。請先掃描並刪除無法解密的檔案。",
+    "autoSync": "自動同步",
+    "enable": "啟用",
+    "disable": "停用",
+    "manualSync": "手動同步",
+    "sync": "同步",
+    "resetTarget": {
+      "favorites": "收藏",
+      "i18nPacks": "語言包",
+      "themePacks": "主題包",
+      "keyLabels": "按鍵標籤",
+      "typingTestTexts": "打字測試文字"
+    },
+    "resetTargetsConfirm": "所選資料將被永久刪除。此操作無法復原。",
+    "syncing": "同步中…",
+    "continueOffline": "離線繼續",
+    "noSyncYet": "尚未同步",
+    "changePasswordError": {
+      "unauthenticated": "請先登入 Google 再變更密碼。"
+    },
+    "changePasswordInProgress": "同步進行中無法變更密碼。",
+    "import": "匯入",
+    "export": "匯出",
+    "importComplete": "匯入完成",
+    "importFailed": "匯入失敗",
+    "passwordMismatch": "同步密碼不符。請檢查你的加密密碼。",
+    "scanning": "掃描中…",
+    "downloading": "下載中…",
+    "noRemoteData": "找不到遠端資料",
+    "undecryptableCount": "{{count}} 個無法解密的檔案",
+    "checkingRemotePassword": "正在檢查同步狀態…",
+    "existingPasswordHint": "同步密碼已存在。請輸入在其他裝置上使用的相同密碼。",
+    "unavailable": "無法連線到同步伺服器。同步功能目前已停用。",
+    "retry": "重試",
+    "pullError": {
+      "busy": "同步已在執行中。請稍後再試。",
+      "unauthenticated": "登入 Google 以從 Google Drive 拉取。",
+      "noPasswordFile": "設定同步密碼以從 Google Drive 拉取。",
+      "decryptFailed": "無法讀取已儲存的同步密碼。",
+      "keystoreUnavailable": "作業系統鑰匙圈無法使用；此處已停用 Google Drive 拉取。",
+      "remoteCheckFailed": "無法連線到 Google Drive。請稍後再試。",
+      "partial": "部分套件拉取失敗。請重試。"
+    },
+    "readiness": {
+      "unauthenticated": "連接你的 Google 帳戶以啟用同步",
+      "noPasswordFile": "設定同步密碼以啟用同步",
+      "decryptFailed": "無法讀取已儲存的同步密碼",
+      "keystoreUnavailable": "作業系統鑰匙圈無法使用；此處已停用同步",
+      "remoteCheckFailed": "無法連線到 Google Drive；同步已暫停"
+    }
+  },
+  "settings": {
+    "title": "設定",
+    "tabData": "連接",
+    "tabTools": "工具",
+    "dataSync": "資料同步",
+    "defaults": "新鍵盤預設值",
+    "defaultLayout": "按鍵標籤",
+    "defaultAutoAdvance": "自動前進",
+    "defaultLayerPanelOpen": "層清單展開",
+    "defaultSplitKeyMode": "在按鍵選擇器中分離 Shift",
+    "defaultQuickSelect": "即時按鍵選擇",
+    "basicViewTypeList": "清單",
+    "basicViewTypeAnsi": "ANSI",
+    "basicViewTypeIso": "ISO",
+    "basicViewTypeJis": "JIS",
+    "security": "安全性",
+    "autoLockTime": "自動鎖定時間",
+    "autoLockDescription": "無操作後鎖定。",
+    "autoLockMinutes": "{{minutes}} 分鐘",
+    "maxKeymapHistory": "最大鍵位映射歷史",
+    "tabNotification": "通知",
+    "tabAbout": "關於",
+    "about": {
+      "version": "版本 {{version}}",
+      "license": "授權條款：{{license}}",
+      "licenseValue": "GPL-3.0-or-later"
+    },
+    "zoomLevel": "縮放",
+    "zoomLevelWarning": "變更此項可能導致佈局問題。請自行承擔風險。",
+    "autoLaunch": "登入時啟動",
+    "autoLaunchDescription": "登入時自動啟動 Pipette",
+    "trayResident": "保留在系統匣",
+    "trayResidentDescription": "關閉視窗後 Pipette 會繼續在系統匣中執行",
+    "restoreLastSession": "還原上次工作階段",
+    "restoreLastSessionDescription": "啟動時重新連接上次的鍵盤和畫面",
+    "startInTray": "在系統匣中隱藏啟動",
+    "startInTrayDescription": "在系統匣中常駐啟動，不開啟視窗"
+  },
+  "analyze": {
+    "noKeyboards": "尚無打字資料。",
+    "noData": "所選期間沒有資料。",
+    "selectKeyboard": "從清單中選擇一個鍵盤。",
+    "appUsage": {
+      "title": "應用程式使用分佈",
+      "loading": "正在載入應用程式使用資料…",
+      "empty": "沒有應用程式資料——開啟監控應用程式並開始錄製以填充此圖表。",
+      "unknown": "未知 / 混合",
+      "other": "其他",
+      "tooltipKeystrokesLabel": "按鍵次數",
+      "tooltipShareLabel": "佔比"
+    },
+    "wpmByApp": {
+      "title": "依應用程式檢視 WPM",
+      "loading": "正在載入依應用程式的 WPM…",
+      "empty": "尚無應用程式標記的分鐘資料——開啟監控應用程式並開始錄製以填充此圖表。",
+      "tooltipWpmLabel": "WPM",
+      "tooltipKeystrokesLabel": "按鍵次數"
+    },
+    "tablistLabel": "分析類型",
+    "splitView": {
+      "toggle": "分割檢視",
+      "narrowWindow": "視窗太窄，無法使用分割檢視——請加寬視窗以啟用。"
+    },
+    "export": {
+      "categoriesLabel": "要匯出的類別",
+      "confirm": ".csv",
+      "failed": "匯出失敗。",
+      "snapshotMissing": "熱圖、人體工學和佈局比較需要鍵位映射快照才能匯出，此範圍無法使用。",
+      "conditionLabel": {
+        "device": "裝置",
+        "app": "應用程式",
+        "keymap": "鍵位映射",
+        "range": "期間"
+      },
+      "fingerOverrides": "手指分配覆寫",
+      "fingerOverridesDefault": "預設",
+      "fingerOverridesCustomized": "已自訂（{{count}}）",
+      "category": {
+        "summary": "摘要",
+        "wpm": "WPM",
+        "interval": "間隔",
+        "activity": "活動",
+        "byApp": "依應用程式",
+        "heatmap": "熱圖",
+        "ergonomics": "人體工學",
+        "bigrams": "雙字母組",
+        "layer": "層",
+        "layoutComparison": "佈局比較"
+      },
+      "appDataApps": {
+        "label": "依應用程式資料",
+        "all": "所有應用程式",
+        "none": "無",
+        "selectAll": "全部",
+        "deselectAll": "無",
+        "hint": "選擇要在 Hub 上包含哪些應用程式的依應用程式細分資料。"
+      }
+    },
+    "loading": {
+      "keyboards": "正在載入鍵盤…",
+      "syncing": "正在同步分析資料…",
+      "preparing": "正在準備圖表…"
+    },
+    "unit": {
+      "keys": "按鍵",
+      "activations": "啟用"
+    },
+    "benchmark": {
+      "populationAverage": "人群平均 {{value}} WPM",
+      "populationAverageKspc": "人群平均 {{value}}",
+      "position": {
+        "farBelow": "遠低於平均",
+        "below": "低於平均",
+        "average": "平均",
+        "above": "高於平均",
+        "farAbove": "遠高於平均"
+      },
+      "positionRate": {
+        "farBelow": "遠低於平均",
+        "below": "低於平均",
+        "average": "平均",
+        "above": "高於平均",
+        "farAbove": "遠高於平均"
+      },
+      "positionRateShort": {
+        "farBelow": "遠低於平均",
+        "below": "低於平均",
+        "average": "平均",
+        "above": "高於平均",
+        "farAbove": "遠高於平均"
+      },
+      "referenceLineLabel": "人群平均",
+      "toggleAria": "顯示人群平均參考線"
+    },
+    "snapshotTimeline": {
+      "title": "鍵位映射快照",
+      "current": "目前鍵位映射"
+    },
+    "wpm": {
+      "legend": "WPM",
+      "description": "WPM — 每分鐘單字數\n按鍵次數除以 5，依活躍打字分鐘計算。",
+      "timeSeries": {
+        "summary": {
+          "label": "WPM 摘要",
+          "totalKeystrokes": "總按鍵次數",
+          "activeDuration": "活躍打字時間",
+          "overallWpm": "整體 WPM",
+          "peakWpm": "峰值 WPM",
+          "lowestWpm": "最低 WPM",
+          "weightedMedianWpm": "加權中位 WPM",
+          "totalBackspaces": "總退格數",
+          "overallBksPercent": "整體退格 %",
+          "overallBksPercentDesc": "退格按鍵佔所有按鍵的比例。"
+        }
+      },
+      "errorProxy": {
+        "legend": "退格 %",
+        "description": "退格 % — 退格按鍵佔所有按鍵的比例。\n來自按鍵事件串流，包括所有打字而不僅是打字測試。"
+      },
+      "timeOfDay": {
+        "tooltipLabel": "小時",
+        "summary": {
+          "label": "時段 WPM 摘要",
+          "totalKeystrokes": "總按鍵次數",
+          "activeDuration": "活躍打字時間",
+          "overallWpm": "整體 WPM",
+          "peakHour": "峰值時段",
+          "peakHourDesc": "WPM 最高的小時。",
+          "lowestHour": "最慢時段",
+          "lowestHourDesc": "WPM 最低的小時（排除無活動的小時）。",
+          "activeHours": "活躍小時數",
+          "activeHoursDesc": "至少有一次按鍵的小時數（共 24 小時）。"
+        }
+      }
+    },
+    "interval": {
+      "legend": {
+        "min": "最小",
+        "p25": "p25",
+        "p50": "中位數",
+        "p75": "p75",
+        "max": "最大"
+      },
+      "description": {
+        "min": "最小 — 任一分鐘內記錄到的最短按鍵間隔（最快瞬間）。",
+        "p25": "p25 — 下四分位數\n每分鐘 p25 的每日平均值；1/4 的間隔更短。",
+        "p50": "中位數 — 每分鐘中位數的每日平均值\n一半的間隔更短。",
+        "p75": "p75 — 上四分位數\n每分鐘 p75 的每日平均值；3/4 的間隔更短。",
+        "max": "最大 — 任一分鐘內記錄到的最長按鍵間隔（最長暫停）。"
+      },
+      "bin": {
+        "lt50": "<50ms",
+        "50to100": "50-100ms",
+        "100to200": "100-200ms",
+        "200to500": "200-500ms",
+        "500to1000": "500ms-1s",
+        "1000to2000": "1-2s",
+        "2000to5000": "2-5s",
+        "5000to10000": "5-10s",
+        "gt10000": ">10s"
+      },
+      "distribution": {
+        "sectionTitle": "間隔分佈",
+        "tooltipLabel": "估計按鍵次數",
+        "summary": {
+          "label": "打字節奏摘要",
+          "medianP50": "中位間隔",
+          "fast": "快速（<200ms）",
+          "fastDesc": "短於 200ms 的間隔佔比。",
+          "normal": "正常（200-500ms）",
+          "normalDesc": "200ms 到 500ms 之間的間隔佔比。",
+          "slow": "慢速（500ms-2s）",
+          "slowDesc": "500ms 到 2s 之間的間隔佔比。",
+          "pause": "暫停（≥2s）",
+          "pauseDesc": "2s 或更長的間隔佔比。",
+          "longestPause": "最長間隔（每分鐘）"
+        }
+      },
+      "timeSeries": {
+        "sectionTitle": "間隔隨時間變化",
+        "summary": {
+          "label": "間隔摘要",
+          "medianP50": "加權中位間隔",
+          "shortest": "最短間隔（每分鐘）",
+          "longestPause": "最長間隔（每分鐘）"
+        }
+      }
+    },
+    "rollover": {
+      "sectionTitle": "觀測到的重疊率",
+      "ariaLabel": "觀測到的重疊率摘要",
+      "stat": {
+        "title": "觀測到的重疊率",
+        "description": "有效取樣週期：中位 p50 {{p50}} / 最差 p95 {{p95}}。短於取樣週期的重疊無法被觀測到，因此此比率是低估而非精確測量。"
+      },
+      "chart": {
+        "legend": "觀測到的重疊"
+      },
+      "underBiasNote": "這在結構上是低估，而非真實重疊率——低於人群平均線並不代表打字更慢。"
+    },
+    "duration": {
+      "sectionTitle": "按鍵持續時間",
+      "ariaLabel": "按鍵持續時間摘要",
+      "tooltipLabel": "樣本數",
+      "empty": "此範圍內沒有按鍵持續時間資料。持續時間僅在鍵盤解鎖的矩陣模式下打字時記錄——在此之前期間或關閉錄製時，此處不會顯示資料。",
+      "bin": {
+        "lt50": "<50ms",
+        "50to80": "50-80ms",
+        "80to110": "80-110ms",
+        "110to140": "110-140ms",
+        "140to180": "140-180ms",
+        "180to250": "180-250ms",
+        "250to400": "250-400ms",
+        "gt400": ">400ms"
+      },
+      "stat": {
+        "mean": "平均持續時間",
+        "sd": "標準差",
+        "sdDesc": "保持時間的標準差。低標準差表示保持時間一致；高標準差表示保持時間變化很大。",
+        "samples": "樣本數",
+        "samplesDesc": "每個樣本是一次完整的按鍵按下到放開測量。",
+        "populationAverage": "人群平均 {{value}} ms"
+      }
+    },
+    "tappingTerm": {
+      "sectionTitle": "點按判定時間診斷",
+      "ariaLabel": "點按判定時間診斷摘要",
+      "stat": {
+        "current": "目前判定時間",
+        "assumed": "假定判定時間",
+        "tapP95": "觀測到的點按 p95",
+        "tapP95Desc": "這些按鍵上 95% 的點按短於此範圍——與上方的點按判定時間比較，以判斷點按和長按是否容易區分。",
+        "samples": "樣本數",
+        "recordedCounts": "記錄的點按 / 長按"
+      },
+      "recordedCountsDescription": "依據每次按下記錄時生效的點按判定時間分類，而非目前判定時間——僅供參考。",
+      "verdict": {
+        "unknown": {
+          "insufficientSamples": "尚無足夠的點按-長按記錄來診斷此判定時間。",
+          "noTapMass": "在此判定時間下，這些按鍵上的所有記錄按下都已判定為長按，因此尚無點按側資料可供比較。",
+          "bucketResolution": "你的點按判定時間與典型點按長度落在同一測量區間內，因此此資料無法判斷你的點按實際落在哪一側。"
+        },
+        "ok": "你的點按判定時間與你的打字方式搭配良好。",
+        "canLower": "根據你的打字情況，可以嘗試將其降低到約 {{value}} ms。",
+        "nearTerm": "在此點按判定時間下，長點按和快速長按難以區分——僅憑數值無法在此區分它們。"
+      },
+      "reportedHint": "你可以在編輯器的 {{tab}} 分頁 → {{button}} 中變更此項。",
+      "unreportedNotice": "此韌體不透過 QMK 設定回報點按判定時間，因此此診斷假定 QMK 預設值 {{default}} ms。變更它需要重新編譯韌體。",
+      "guidance": "連接此鍵盤以讀取其點按判定時間並執行此診斷。"
+    },
+    "activity": {
+      "tableLabel": "小時 × 星期活動",
+      "tableLabelWpm": "小時 × 星期 WPM",
+      "hourHeader": "{{hour}}:00",
+      "cellTitle": "{{dow}} {{hour}}:00 — {{keystrokes}} $t(analyze.unit.keys)",
+      "cellTitleWithShare": "{{dow}} {{hour}}:00 — {{keystrokes}} $t(analyze.unit.keys)（佔總數的 {{share}}%）",
+      "cellTitleWpm": "{{dow}} {{hour}}:00 — {{wpm}} WPM（{{keystrokes}} $t(analyze.unit.keys) / {{activeDuration}}）",
+      "legendLow": "0",
+      "legendHigh": "{{count}} $t(analyze.unit.keys)",
+      "legendHighWpm": "{{wpm}} WPM",
+      "summary": {
+        "keysContext": "{{count}} $t(analyze.unit.keys)（{{share}}%）",
+        "wpmContext": "{{wpm}} WPM"
+      },
+      "keystrokes": {
+        "summary": {
+          "label": "活動摘要",
+          "mostFrequentDow": "最忙的一天",
+          "mostFrequentDowDesc": "按鍵次數最多的星期幾。",
+          "mostFrequentHour": "最忙的時段",
+          "mostFrequentHourDesc": "按鍵次數最多的小時。",
+          "peakCell": "峰值儲存格",
+          "peakCellDesc": "按鍵次數最多的儲存格（小時 × 星期幾）。",
+          "activeCells": "活躍儲存格",
+          "activeCellsDesc": "至少有一次按鍵的儲存格（共 168 個）。"
+        }
+      },
+      "wpm": {
+        "summary": {
+          "label": "活動 WPM 摘要",
+          "overallWpm": "整體 WPM",
+          "peakCell": "峰值儲存格",
+          "peakCellDesc": "WPM 最高的儲存格（小時 × 星期幾）。",
+          "lowestCell": "最慢儲存格",
+          "lowestCellDesc": "WPM 最低的儲存格（僅活躍儲存格）。",
+          "activeCells": "活躍儲存格",
+          "activeCellsDesc": "至少有一次按鍵的儲存格（共 168 個）。"
+        }
+      },
+      "sessions": {
+        "tooltipLabel": "工作階段",
+        "tooltipValue": "{{count}} 個工作階段（{{share}}%）",
+        "bin": {
+          "lt5Min": "<5 分鐘",
+          "5to15Min": "5-15 分鐘",
+          "15to30Min": "15-30 分鐘",
+          "30to60Min": "30-60 分鐘",
+          "1to2Hours": "1-2 小時",
+          "2to4Hours": "2-4 小時",
+          "gtFourHours": ">4 小時"
+        },
+        "summary": {
+          "label": "工作階段分佈摘要",
+          "sessionCount": "工作階段數",
+          "totalDuration": "總持續時間",
+          "meanDuration": "平均持續時間",
+          "medianDuration": "中位持續時間",
+          "longestDuration": "最長工作階段",
+          "shortestDuration": "最短工作階段"
+        }
+      },
+      "dow": {
+        "0": "週日",
+        "1": "週一",
+        "2": "週二",
+        "3": "週三",
+        "4": "週四",
+        "5": "週五",
+        "6": "週六"
+      },
+      "calendar": {
+        "gridLabel": "年度活動日曆",
+        "monthShortYear": "{{year}} 年 {{monthShort}}",
+        "monthShort": {
+          "1": "1月",
+          "2": "2月",
+          "3": "3月",
+          "4": "4月",
+          "5": "5月",
+          "6": "6月",
+          "7": "7月",
+          "8": "8月",
+          "9": "9月",
+          "10": "10月",
+          "11": "11月",
+          "12": "12月"
+        },
+        "cellTooltipKeystrokes": "{{date}} — {{keystrokes}} $t(analyze.unit.keys)（{{activeDuration}}）",
+        "cellTooltipWpm": "{{date}} — {{wpm}} WPM（{{activeDuration}}）",
+        "cellTooltipSessions": "{{date}} — {{count}} 個工作階段開始",
+        "cellTooltipEmpty": "{{date}} — 無活動",
+        "summary": {
+          "label": "日曆摘要",
+          "total": "總按鍵次數",
+          "avgWpm": "平均 WPM",
+          "activeDays": "活躍天數",
+          "activeDaysValue": "{{active}} / {{total}}（{{share}}%）",
+          "peak": "峰值日",
+          "avg": "每個活躍日平均"
+        }
+      }
+    },
+    "analysisTab": {
+      "summary": "摘要",
+      "wpm": "WPM",
+      "interval": "間隔",
+      "activity": "活動",
+      "keyHeatmap": "熱圖",
+      "ergonomics": "人體工學",
+      "bigrams": "雙字母組",
+      "layoutComparison": "佈局比較",
+      "layer": "層",
+      "byApp": "依應用程式"
+    },
+    "summary": {
+      "today": {
+        "sectionTitle": "今天",
+        "ariaLabel": "今日摘要",
+        "keystrokesLabel": "按鍵次數",
+        "wpmLabel": "WPM",
+        "activeDurationLabel": "打字"
+      },
+      "weeklyReport": {
+        "sectionTitle": "最近 7 天",
+        "ariaLabel": "週報",
+        "delta": "{{glyph}} {{sign}}{{pct}}%（對比前 7 天）",
+        "deltaInsufficient": "{{glyph}} —（對比前 7 天）",
+        "keystrokesLabel": "按鍵次數",
+        "wpmLabel": "WPM",
+        "activeDurationLabel": "打字",
+        "activeDurationContext": "{{previous}}（前 7 天）",
+        "activeDaysLabel": "活躍天數",
+        "activeDaysUnit": "天"
+      },
+      "profile": {
+        "sectionTitle": "打字畫像（最近 {{days}} 天）",
+        "ariaLabel": "打字畫像",
+        "insufficient": "資料不足",
+        "speedLabel": "速度",
+        "speedDesc": "視窗內 WPM 分為慢速（<30）/ 中速（30–50）/ 快速（≥50）。需要幾天打字資料才能穩定。",
+        "speedContext": "{{wpm}} WPM",
+        "speed": {
+          "slow": "慢速",
+          "medium": "中速",
+          "fast": "快速"
+        },
+        "handBalanceLabel": "手部平衡",
+        "handBalanceDesc": "雙字母組按鍵落在每隻手上的比例。在 50/50 的 ±5% 範圍內視為平衡。",
+        "handBalanceContext": "左 {{leftPct}}% / 右 {{rightPct}}%",
+        "handBalance": {
+          "leftBias": "偏左",
+          "balanced": "平衡",
+          "rightBias": "偏右"
+        },
+        "sfbLabel": "同指率",
+        "sfbDesc": "用同一手指輸入的雙字母組佔比。越低對手的負擔越輕。<4% 低，4–8% 中，≥8% 高。",
+        "sfbContext": "{{pct}}% 同指",
+        "sfb": {
+          "low": "低",
+          "medium": "中",
+          "high": "高"
+        },
+        "fatigueLabel": "疲勞風險",
+        "fatigueDesc": "視窗內峰值時段與最慢時段之間的 WPM 差距。差距越大 = 疲勞風險越高。",
+        "fatigueContext": "峰值→最低下降 {{pct}}%",
+        "fatigue": {
+          "low": "低",
+          "medium": "中",
+          "high": "高"
+        },
+        "kspcLabel": "KSPC",
+        "kspcDesc": "每個確認字元的按鍵次數（退格計為一次按鍵），彙總自此視窗內儲存的打字測試結果——不依裝置/應用程式篩選，因為它來自歷史記錄而非記錄的按鍵串流。羅馬字輸入回合已排除，因為其比率衡量的是不同內容（被拒絕的按鍵與接受的按鍵之比），與下方顯示的人群平均值無法比較。",
+        "errorMixLabel": "錯誤類型分佈",
+        "errorMixContext": "替換 {{subPct}}%（平均 {{subAvg}}%）· 遺漏 {{omPct}}%（平均 {{omAvg}}%）· 多餘 {{insPct}}%（平均 {{insAvg}}%）",
+        "errorMixDesc": "替換 / 遺漏 / 多餘輸入率（占目標字元的比例），依字元加權，來自此視窗內儲存的打字測試結果——不依裝置/應用程式篩選，因為它來自歷史記錄而非記錄的按鍵串流。羅馬字輸入回合已排除（其輸入文字永遠符合可接受的拼寫，因此無可分類內容）。",
+        "typistClusterLabel": "打字風格",
+        "typistClusterDesc": "將你此視窗內的打字平均值與基於速度、打字節奏和錯誤模式建立的人群打字風格畫像進行比較。重疊維度不在此比較範圍內。",
+        "typistClusterDescNoError": "將你此視窗內的打字平均值與人群打字風格畫像進行比較。錯誤模式不在此配對範圍內——此視窗沒有符合條件的錯誤資料。",
+        "typistCluster": {
+          "1": {
+            "name": "穩定節奏",
+            "context": "速度慢於人群平均，手部交替和殘留錯誤率皆為典型水準。"
+          },
+          "2": {
+            "name": "穩定交替",
+            "context": "速度較慢，手部交替明顯，殘留錯誤多於平均。"
+          },
+          "3": {
+            "name": "中速，殘留較多",
+            "context": "速度接近平均，手部交替典型，殘留錯誤多於多數人。"
+          },
+          "4": {
+            "name": "中速，偏右手",
+            "context": "速度接近平均，右手明顯快於左手。"
+          },
+          "5": {
+            "name": "中速，交替明顯",
+            "context": "速度接近平均，手部交替在此組中最明顯。"
+          },
+          "6": {
+            "name": "中速，均衡",
+            "context": "各項指標均接近平均，接近整體人群中位數。"
+          },
+          "7": {
+            "name": "快速，部分殘留",
+            "context": "速度快於多數人，殘留錯誤略多於最快組。"
+          },
+          "8": {
+            "name": "快速，殘留少",
+            "context": "此組中速度最快，殘留錯誤在此組中最低。"
+          },
+          "noMatch": {
+            "name": "無符合",
+            "context": "你的打字與任何參考畫像都不太相似。"
+          },
+          "ambiguous": {
+            "name": "介於風格之間",
+            "context": "你的打字大約等距介於兩個參考畫像之間。"
+          }
+        }
+      }
+    },
+    "bigrams": {
+      "loading": "正在載入雙字母組資料…",
+      "empty": "此範圍內尚無雙字母組資料。記錄一些打字後再試。",
+      "error": "載入雙字母組資料失敗。請重試或檢查記錄。",
+      "quadrant": {
+        "top": "熱門組合",
+        "slow": "組合間隔",
+        "fingerIki": "手指間隔",
+        "classes": "雙字母組模式"
+      },
+      "cappedNotice": "依最頻繁的 {{limit}} 個組合計算——稀有組合可能缺失。",
+      "gramToggle": {
+        "ariaLabel": "N-gram 大小",
+        "bigram": "2-gram",
+        "trigram": "3-gram"
+      },
+      "column": {
+        "pair": "組合",
+        "class": "類別",
+        "count": "次數",
+        "avgIki": "平均間隔",
+        "avgIkiTrigramTooltip": "三個按鍵之間兩個間隔的平均值——不是三個按鍵的總時間。",
+        "sd": "標準差",
+        "p95": "p95 間隔",
+        "rollover": "重疊",
+        "rolloverTooltip": "此組合按下時上一個鍵仍被按住的佔比。取樣值，因此是低估——詳情請參閱間隔分頁的觀測重疊率。"
+      },
+      "fingerIki": {
+        "noSnapshot": "手指間隔需要鍵位映射快照。請開始錄製工作階段或選擇有快照的範圍。",
+        "sortLabel": "排序",
+        "sort": {
+          "desc": "最慢優先",
+          "asc": "最快優先"
+        }
+      },
+      "classes": {
+        "noSnapshot": "手部使用需要鍵位映射快照。請開始錄製工作階段或選擇有快照的範圍。",
+        "section": {
+          "handUsage": "手部使用",
+          "wordPosition": "單字位置"
+        },
+        "className": {
+          "left": "左手",
+          "right": "右手",
+          "alternation": "交替",
+          "repetition": "重複",
+          "initiation": "起始",
+          "inWord": "詞內"
+        },
+        "coverage": "{{percent}}% 的組合已分類",
+        "deltaLeft": "Δ左手",
+        "deltaRight": "Δ右手",
+        "deltaInitiation": "Δ起始",
+        "deltaTooltip": "正值表示先命名的類別較慢。",
+        "excludedNote": "已排除 {{count}} 個以分隔符結尾的組合"
+      },
+      "pairIntervalThreshold": {
+        "label": "平均間隔",
+        "suffix": "ms 或更慢",
+        "ariaLabel": "最小平均間隔（ms）"
+      },
+      "cellTooltipOccurrencesLabel": "出現次數",
+      "cellTooltipAvgIkiLabel": "平均間隔"
+    },
+    "keyHeatmap": {
+      "layer": "層",
+      "layerOption": "層 {{i}}",
+      "layerOptionMulti": "層 {{layers}}",
+      "bondToggle": "將層 {{i}} 與另一組綁定",
+      "noLayout": "此快照無佈局資料。",
+      "noSnapshot": "此範圍未記錄鍵位映射快照。請開始錄製工作階段以擷取一個。",
+      "modeToggle": {
+        "ariaLabel": "熱圖著色模式",
+        "count": "次數",
+        "speed": "速度",
+        "duration": "持續時間"
+      },
+      "speed": {
+        "colAvgIki": "平均間隔",
+        "empty": "此範圍內尚無觸及速度資料。",
+        "minSampleNote": "觸及次數少於 {{n}} 次的按鍵不會著色。",
+        "cappedNotice": "依最頻繁的 {{limit}} 個組合計算——稀有組合可能缺失。"
+      },
+      "duration": {
+        "colAvgDuration": "平均持續時間",
+        "empty": "此範圍內尚無按鍵持續時間資料。",
+        "minSampleNote": "持續時間樣本少於 {{n}} 的按鍵不會著色。"
+      },
+      "ranking": {
+        "frequentUsedN": "前 N 個",
+        "frequentUsed": "常用按鍵",
+        "colKey": "按鍵",
+        "colLayer": "層",
+        "colMatrix": "矩陣",
+        "colCount": "次數",
+        "aggregate": "彙總",
+        "aggregateOption": {
+          "cell": "依儲存格",
+          "char": "依字元"
+        },
+        "keyGroup": "群組",
+        "keyGroupOption": {
+          "all": "全部",
+          "char": "字元",
+          "modifier": "修飾鍵",
+          "layerOp": "層操作"
+        },
+        "emptyFrequentUsed": "此範圍內無按鍵按下。"
+      }
+    },
+    "ergonomics": {
+      "fingerLoad": "手指負載",
+      "handBalance": "手部平衡",
+      "rowUsage": "列平衡",
+      "rowLoad": "列負載",
+      "noSnapshot": "此範圍未記錄鍵位映射快照。請開始錄製工作階段以擷取一個。",
+      "noLayout": "此快照無佈局資料。",
+      "noData": "此範圍內未記錄按鍵。",
+      "finger": {
+        "left-pinky": "左小指",
+        "left-ring": "左無名指",
+        "left-middle": "左中指",
+        "left-index": "左食指",
+        "left-thumb": "左拇指",
+        "right-thumb": "右拇指",
+        "right-index": "右食指",
+        "right-middle": "右中指",
+        "right-ring": "右無名指",
+        "right-pinky": "右小指"
+      },
+      "fingerKind": {
+        "thumb": "拇指",
+        "index": "食指",
+        "middle": "中指",
+        "ring": "無名指",
+        "pinky": "小指"
+      },
+      "hand": {
+        "left": "左手",
+        "right": "右手"
+      },
+      "rowCategory": {
+        "function": "功能",
+        "number": "數字",
+        "top": "上排",
+        "home": "中排",
+        "bottom": "下排",
+        "thumb": "拇指"
+      },
+      "learning": {
+        "noData": "此範圍內矩陣活動不足。請多打字或擴大期間篩選。",
+        "belowMinSample": "低於最小樣本",
+        "totalKeystrokes": "{{count}} 次按鍵",
+        "relativeTrendNote": "分數是相對趨勢，而非校準絕對值。請觀察線條隨時間的變化，而不是將百分比視為評分。",
+        "score": {
+          "overall": "整體",
+          "fingerLoad": "手指負載",
+          "handBalance": "手部平衡",
+          "homeRowStay": "中排停留"
+        },
+        "summary": {
+          "latestOverall": "最新分數",
+          "delta_one": "對比上一個區間",
+          "delta_other": "對比前 {{count}} 個區間",
+          "baselineMean": "基準 {{value}}",
+          "bucketCount": "區間數",
+          "qualifiedCount": "合格"
+        }
+      }
+    },
+    "layoutComparison": {
+      "sourceLabel": "目前佈局",
+      "targetLabel": "比較目標",
+      "noTargetOption": "—",
+      "noTarget": "選擇一個佈局來與你的打字比較。",
+      "noSnapshot": "此範圍未記錄鍵位映射快照。請開始錄製工作階段以擷取一個。",
+      "noData": "此範圍內未記錄矩陣活動。",
+      "loading": "正在載入佈局比較…",
+      "fetchError": "計算佈局比較失敗。",
+      "skipWarning": "{{percent}}% 的事件無法對應到此佈局。請將下方指標視為近似值。",
+      "fingerDiffTitle": "手指負載差異 vs {{target}}",
+      "heatmapDiffTitle": "每鍵負載差異 vs {{target}}",
+      "heatmapDiffLegend": {
+        "decrease": "候選佈局較少",
+        "increase": "候選佈局較多"
+      },
+      "headers": {
+        "metric": "指標",
+        "current": "目前"
+      },
+      "metrics": {
+        "fingerLoad": "手指負載",
+        "handBalance": "手部平衡",
+        "rowDist": "列分佈",
+        "homeRow": "中排停留"
+      }
+    },
+    "layer": {
+      "title": "每層按鍵次數",
+      "activationsTitle": "層啟用次數",
+      "layerLabel": "層 {{layer}}",
+      "noData": "此範圍內未記錄層活動。",
+      "noActivations": "此範圍內未按下層操作鍵。",
+      "requiresSnapshot": "層啟用需要鍵位映射快照。請在此範圍內開始錄製工作階段以擷取一個。"
+    },
+    "finger": {
+      "short": {
+        "left-pinky": "左小",
+        "left-ring": "左無",
+        "left-middle": "左中",
+        "left-index": "左食",
+        "left-thumb": "左拇",
+        "right-thumb": "右拇",
+        "right-index": "右食",
+        "right-middle": "右中",
+        "right-ring": "右無",
+        "right-pinky": "右小"
+      }
+    },
+    "fingerAssignment": {
+      "button": "手指分配",
+      "title": "手指分配",
+      "subtitle": "點擊按鍵以覆寫估計的手指。",
+      "save": "儲存",
+      "reset": "還原估計值",
+      "resetAll": "全部重設",
+      "noSnapshot": "此範圍無鍵位映射快照。",
+      "popoverLabel": "選擇手指",
+      "leftHand": "左手",
+      "rightHand": "右手"
+    },
+    "peak": {
+      "peakKeystrokesPerMin": "峰值 千次/分鐘",
+      "peakKeystrokesPerDay": "峰值 千次/天",
+      "longestSession": "最長工作階段（分鐘）",
+      "longestSessionDesc": "最長的連續打字執行，以 5 分鐘以上閒置分隔。"
+    },
+    "streakGoal": {
+      "sectionTitle": "目標連續記錄",
+      "ariaLabel": "目標連續天數和每日按鍵目標摘要",
+      "currentStreakLabel": "目前",
+      "currentStreakDesc": "目前週期內已完成的天數\n達到目標天數後重設",
+      "currentValue": "{{current}}/{{goalDays}} 天",
+      "longestStreakLabel": "歷史最長",
+      "goalLabel": "目標設定",
+      "goalDaysAria": "目標連續天數",
+      "goalKeystrokesAria": "每日目標按鍵次數",
+      "changeWarning": "變更目標會清除目前週期計數",
+      "confirm": "確認",
+      "daysUnit": "天",
+      "keystrokesUnit": "按鍵/天",
+      "historyButton": "成就歷史",
+      "historyTitle": "目標達成歷史",
+      "historyEmpty": "尚無已完成的週期",
+      "historyPeriod": "{{start}} – {{end}}",
+      "historyGoal": "{{days}} 天 / {{keystrokes}} 次按鍵",
+      "historyColumn": {
+        "period": "期間",
+        "goal": "目標",
+        "days": "天數",
+        "total": "總按鍵次數",
+        "average": "每日平均"
+      }
+    },
+    "filters": {
+      "keyboard": "鍵盤",
+      "period": "期間",
+      "device": "裝置",
+      "deviceOption": {
+        "own": "此裝置",
+        "all": "所有裝置"
+      },
+      "app": "應用程式",
+      "appOption": {
+        "none": "所有應用程式",
+        "multi": "{{first}} +{{rest}}"
+      },
+      "typingTest": "打字測試",
+      "typingTestOption": {
+        "none": "所有測試",
+        "multi": "{{first}} +{{rest}}"
+      },
+      "run": "結果",
+      "runOption": {
+        "none": "所有執行",
+        "multi": "{{first}} +{{rest}}"
+      },
+      "dimensionLabel": "依應用程式或打字測試篩選",
+      "unit": "顯示",
+      "unitOption": {
+        "sec": "秒",
+        "ms": "毫秒"
+      },
+      "intervalViewMode": "檢視",
+      "intervalViewModeOption": {
+        "timeSeries": "時間序列",
+        "distribution": "分佈"
+      },
+      "intervalDistributionSection": "區段",
+      "wpmViewMode": "檢視",
+      "wpmViewModeOption": {
+        "timeSeries": "時間序列",
+        "timeOfDay": "時段"
+      },
+      "wpmMinSample": "最小樣本",
+      "wpmMinSampleOption": {
+        "sec30": "30 秒",
+        "min1": "1 分鐘",
+        "min2": "2 分鐘",
+        "min5": "5 分鐘"
+      },
+      "ergonomicsViewMode": "檢視",
+      "ergonomicsViewModeOption": {
+        "snapshot": "快照",
+        "learning": "學習曲線"
+      },
+      "ergonomicsPeriod": "週期",
+      "ergonomicsPeriodOption": {
+        "week": "每週",
+        "month": "每月"
+      },
+      "activityMetric": "指標",
+      "activityMetricOption": {
+        "keystrokes": "按鍵次數",
+        "wpm": "WPM",
+        "sessions": "工作階段"
+      },
+      "activityView": "檢視",
+      "activityViewOption": {
+        "grid": "小時",
+        "calendar": "日"
+      },
+      "calendarNormalization": "正規化",
+      "calendarNormalizationOption": {
+        "absolute": "絕對值",
+        "shareOfWeekly": "週佔比",
+        "shareOfTotal": "總佔比"
+      },
+      "calendarRange": "範圍",
+      "calendarRangeOption": {
+        "1": "1 個月",
+        "3": "3 個月",
+        "6": "6 個月",
+        "12": "12 個月"
+      },
+      "calendarRangePrev": "上個月",
+      "calendarRangeNext": "下個月",
+      "layerBaseLayer": "基礎",
+      "normalization": "正規化",
+      "normalizationOption": {
+        "absolute": "絕對值",
+        "perHour": "每小時",
+        "shareOfTotal": "總佔比"
+      },
+      "granularity": "粒度",
+      "granularityOption": {
+        "auto": "自動",
+        "min1": "1 分鐘",
+        "min5": "5 分鐘",
+        "min10": "10 分鐘",
+        "min15": "15 分鐘",
+        "min30": "30 分鐘",
+        "hour1": "1 小時",
+        "hour3": "3 小時",
+        "hour6": "6 小時",
+        "hour12": "12 小時",
+        "day1": "1 天",
+        "day3": "3 天",
+        "week1": "1 週",
+        "month1": "1 個月"
+      },
+      "sourceLabel": "來源",
+      "editConditions": "編輯篩選條件",
+      "chipAriaLabel": "編輯篩選條件",
+      "sourceDisabledByApp": "依應用程式會合併所有來源，因此此篩選已停用。",
+      "distributionDisabledNote": "分佈檢視一律使用此裝置，因此此篩選已停用。",
+      "openRunTimeline": "開啟時間軸"
+    }
+  },
+  "dataModal": {
+    "title": "資料",
+    "local": "本機",
+    "keyboards": "鍵盤",
+    "favorites": "收藏",
+    "application": "應用程式",
+    "sync": "同步 - 本機不可用",
+    "hub": "Hub - 本機不可用",
+    "noKeyboards": "沒有已儲存的鍵盤",
+    "noSaves": "找不到存檔",
+    "importExportDesc": "匯入/匯出所有本機資料（鍵盤、收藏、設定）",
+    "deleteAll": "刪除所有資料",
+    "deleteAllConfirm": "這會刪除此鍵盤相關的所有內容——鍵位映射、打字歷史與分析資料，以及設定——包括已同步的資料。",
+    "syncNoOrphans": "所有已同步資料在本機皆可使用",
+    "resetAppSettings": "重設應用程式設定",
+    "cloudData": "雲端資料",
+    "typing": {
+      "title": "打字",
+      "noKeyboards": "沒有已記錄的打字資料",
+      "noItems": "此鍵盤沒有打字資料",
+      "summaryLine": "{{days}} 天，共 {{keystrokes}} 次按鍵",
+      "colDate": "日期",
+      "colKeystrokes": "按鍵次數",
+      "colActiveMs": "活躍時間",
+      "selectAll": "選取所有天",
+      "selectRow": "選取 {{date}}",
+      "deleteSelected": "刪除所選（{{count}}）",
+      "deleteAll": "刪除此鍵盤的所有資料",
+      "confirmDeleteSelected": "刪除此裝置記錄的 {{count}} 天資料？已同步的副本也會刪除，其他裝置記錄的天數會保留。刪除後，這些日期將無法再重新匯入——如需備份請先匯出。",
+      "confirmDeleteAll": "刪除此裝置為此鍵盤記錄的所有天數？已同步的副本也會刪除，其他裝置記錄的天數會保留。刪除後，這些日期將無法再重新匯入——如需備份請先匯出。",
+      "exportLabel": "匯出…",
+      "importLabel": "匯入…",
+      "importStatus": {
+        "importing": "匯入中…",
+        "exporting": "匯出中…",
+        "imported": "已匯入 {{count}} 天。",
+        "exported": "已匯出 {{count}} 天。",
+        "reason": {
+          "invalid-filename": "檔案名稱與匯出模式不符",
+          "live-day-locked": "此天的檔案正在記錄中——將於 {{unlock}} 解鎖",
+          "duplicate-in-batch": "此批次中另一個檔案已針對同一天",
+          "no-matching-target": "本機或雲端沒有此天的副本可供覆寫",
+          "empty-or-invalid-content": "檔案為空或包含無效行",
+          "rows-outside-day-window": "行時間戳超出檔案名稱所聲稱的日期範圍",
+          "read-error": "無法讀取檔案"
+        }
+      },
+      "noRemoteDevices": "沒有其他裝置在此鍵盤上打過字"
+    }
+  },
+  "editorSettings": {
+    "title": "選單",
+    "tabData": "資料",
+    "tabSave": "儲存",
+    "tabTools": "設定 / 匯入",
+    "tabLayout": "佈局",
+    "basicViewType": "基本分頁檢視",
+    "splitKeyMode": "在按鍵選擇器中分離 Shift",
+    "quickSelect": "即時按鍵選擇",
+    "layerHoverPreview": "自動層預覽",
+    "entryHoverPreview": "收藏懸停詳情",
+    "keyEditorZoom": "按鍵編輯器縮放"
+  },
+  "hub": {
+    "uploadToHub": "上傳",
+    "uploading": "上傳中…",
+    "uploadSuccess": "已上傳",
+    "uploadFailed": "上傳失敗",
+    "updateOnHub": "更新",
+    "updating": "更新中…",
+    "updateSuccess": "已更新",
+    "updateFailed": "更新失敗",
+    "syncSuccess": "已同步",
+    "syncFailed": "同步失敗",
+    "removeFromHub": "移除",
+    "removeSuccess": "已移除",
+    "removeFailed": "移除失敗",
+    "confirmRemove": "要移除嗎？",
+    "pipetteHub": "Hub",
+    "uploadQuestion": "要上傳嗎？",
+    "deleteFromHub": "刪除",
+    "hubConnected": "Hub 已連接",
+    "hubDisconnected": "Hub 已中斷連線",
+    "enabled": "已連接",
+    "enable": "連接",
+    "disable": "中斷連線",
+    "confirmDisconnect": "要中斷連線嗎？",
+    "noPosts": "尚無貼文",
+    "requiresAuth": "在資料分頁中連接你的 Google 帳戶以使用 Hub 功能。",
+    "renameFailed": "重新命名失敗",
+    "deleteFailed": "刪除失敗",
+    "hubSynced": "已同步",
+    "displayName": "顯示名稱",
+    "displayNameDescription": "你在 Hub 貼文上的顯示名稱",
+    "displayNameSaved": "顯示名稱已儲存",
+    "displayNameSaveFailed": "儲存顯示名稱失敗",
+    "displayNameTaken": "此顯示名稱已被使用",
+    "openInBrowser": "開啟",
+    "uploadConfirm": {
+      "title": {
+        "create": "上傳到 Hub",
+        "update": "更新 Hub 貼文"
+      },
+      "visibilityPublic": "公開",
+      "publicDesc": "在 Hub 上列出並可搜尋。",
+      "visibilityPrivate": "私密（不列出）",
+      "privateDesc": "僅可透過秘密連結分享。不會列出或搜尋。",
+      "expiryLabel": "連結過期",
+      "expiryDays_one": "{{count}} 天",
+      "expiryDays_other": "{{count}} 天",
+      "expiresAtPreview": "過期時間 {{date}}",
+      "warnUrlExpiryChange": "更新會取代貼文——分享連結和過期時間將會變更。",
+      "confirm": "確認",
+      "cancel": "取消"
+    },
+    "private": {
+      "badgePublic": "Hub（公開）",
+      "badgePrivate": "Hub（私密）",
+      "expiresAt": "過期時間 {{date}}",
+      "noExpiry": "永不過期",
+      "removeConfirm": "從 Hub 移除？私密連結將立即失效。"
+    },
+    "needsDisplayName": "在設定中設定顯示名稱才能上傳",
+    "displayNameRequired": "上傳到 Hub 需要",
+    "authDisplayNameConflict": "你的 Google 帳戶名稱與現有顯示名稱衝突。請選擇其他顯示名稱以繼續。",
+    "accountDeactivated": "你的帳戶已被停用。請聯絡支援以取得協助。",
+    "rateLimited": "請求過多。請稍後再試。",
+    "notSignedIn": "連接你的 Google 帳戶以與 Hub 同步。",
+    "error": {
+      "keystrokesBelow": "此期間記錄的按鍵次數不足（至少需要 100 次）。",
+      "rangeExceeds": "所選期間超過 30 天。請選擇較短的範圍並重新儲存條件。",
+      "unsupportedVersion": "此匯出由較新版本的 Pipette 建立，Hub 無法讀取。請更新 Hub。",
+      "kindMismatch": "匯出承載不是分析貼文。",
+      "invalidPayload": "Hub 因承載無效而拒絕了上傳。",
+      "malformedPayload": "Hub 因部分圖表資料缺失或格式錯誤而拒絕了上傳。",
+      "entryNotFound": "已儲存的條件已不存在。請重新整理面板後再試。",
+      "malformedSavedPayload": "已儲存的條件檔案已損毀，無法上傳。",
+      "unsupportedSavedVersion": "已儲存的條件由較新版本的 Pipette 建立，無法上傳。",
+      "noRange": "已儲存的條件沒有時間範圍——請先從分析檢視重新儲存。",
+      "noSnapshot": "此期間未記錄鍵位映射快照。請用鍵盤打一會兒字後再試。",
+      "invalidId": "無法識別已儲存的條件。請重新整理面板後再試。",
+      "titleEmpty": "標題為必填。",
+      "titleTooLong": "標題過長（最多 200 個字元）。",
+      "authFailed": "Hub 驗證失敗。請登出後重新登入，然後重試。",
+      "payloadTooLarge": "承載過大，無法上傳。請減少圖表類別或縮短範圍。"
+    }
+  },
+  "notification": {
+    "title": "通知",
+    "empty": "沒有通知",
+    "type": {
+      "Info": "資訊",
+      "Warning": "警告",
+      "Update": "更新"
+    }
+  },
+  "favoriteStore": {
+    "title": "收藏",
+    "noSaved": "沒有已儲存的收藏",
+    "saveFailed": "儲存收藏失敗",
+    "loadFailed": "載入收藏失敗",
+    "delete": "刪除",
+    "saveCurrentState": "儲存目前狀態",
+    "export": "匯出",
+    "exportAll": "全部匯出",
+    "import": "匯入",
+    "exportFailed": "匯出收藏失敗",
+    "importFailed": "匯入收藏失敗",
+    "importSuccess": "已匯入 {{imported}} 個項目",
+    "importPartial": "已匯入 {{imported}} 個項目（略過 {{skipped}} 個）",
+    "importEmpty": "未匯入任何項目",
+    "exportCurrent": "匯出",
+    "importCurrent": "匯入"
+  },
+  "keyLabels": {
+    "title": "按鍵標籤",
+    "manageRow": "按鍵標籤管理",
+    "edit": "編輯",
+    "hubEmpty": "Hub 上沒有符合的標籤",
+    "search": "搜尋",
+    "searching": "搜尋中…",
+    "import": "匯入",
+    "empty": "尚無按鍵標籤。使用搜尋探索或匯入 .json 檔案。",
+    "actionUpload": "上傳",
+    "actionUpdate": "更新",
+    "actionSync": "同步",
+    "actionRemove": "移除",
+    "actionDownload": "下載",
+    "actionDelete": "刪除",
+    "actionExport": ".json",
+    "typeKeymapWrite": "鍵位映射寫入",
+    "typeViewOnly": "僅檢視",
+    "typeKeymapWriteShort": "寫入",
+    "typeViewOnlyShort": "檢視",
+    "qwertyDefaultName": "QWERTY（預設）",
+    "qwertyDefaultShort": "預設",
+    "hubRemoved": "（已移除）",
+    "errorDuplicate": "同名標籤已存在",
+    "errorImportFailed": "匯入按鍵標籤失敗",
+    "errorInvalidName": "標籤名稱無效",
+    "errorSearchFailed": "搜尋 Pipette Hub 失敗",
+    "errorGeneric": "操作失敗",
+    "missingTitle": "找不到按鍵標籤",
+    "missingMessage": "按鍵標籤「{{name}}」未安裝。將以 QWERTY 標籤顯示鍵位映射。",
+    "missingHint": "你可以從 {{settings}} > {{tools}} > {{keyLabels}}，或從按鍵選擇器疊加層的編輯按鈕下載「{{name}}」。",
+    "missingClose": "關閉",
+    "keymapApply": {
+      "title": "將 {{name}} 套用到鍵位映射？",
+      "saveRecommendation": "請先儲存目前的鍵位映射。重寫會取代每一層的鍵碼並清除復原/重做歷史；還原已儲存的檔案是唯一的回復方式。",
+      "confirmApply": "要套用嗎？",
+      "tabsLabel": "鍵位映射檢視",
+      "errorPartial": "部分按鍵無法重寫。變更在此停止——如有需要，請從先前儲存的 .vil 檔案或快照還原。"
+    }
+  },
+  "i18n": {
+    "modalTitle": "語言包",
+    "manageRow": "語言包管理",
+    "edit": "編輯",
+    "hubEmpty": "Hub 上沒有符合的語言包",
+    "search": "搜尋",
+    "import": "匯入",
+    "errorGeneric": "操作失敗",
+    "errorInvalidJson": "所選檔案不是有效的 JSON",
+    "notSetKeys": "未設定的鍵",
+    "selectLanguage": "選擇 {{name}}",
+    "missingKeys": {
+      "title": "未設定的鍵",
+      "empty": "所有鍵皆已設定",
+      "description": "下載僅包含需要翻譯的鍵的 JSON 範本。編輯檔案後重新匯入。"
+    },
+    "preview": {
+      "dangerousWarning": "套件包含禁止的鍵（__proto__、constructor、prototype），無法匯入。"
+    },
+    "jaRemoved": {
+      "title": "日文包已移至 Hub",
+      "message": "內建日文語言現在以可下載套件形式提供。請從 Pipette Hub 取得，或從設定 → 工具 → 管理語言包匯入 .json。",
+      "dismiss": "略過"
+    }
+  },
+  "welcome": {
+    "title": "歡迎使用 JLKB",
+    "subtitle": "設定鍵盤的快速指南",
+    "ok": "開始使用",
+    "helpButton": "說明",
+    "steps": {
+      "step1Title": "連接鍵盤",
+      "step1Desc": "使用 WebHID 連接 Vial/VIA 相容鍵盤，或載入本機設定檔。",
+      "step2Title": "編輯鍵位映射",
+      "step2Desc": "點擊按鍵以變更鍵碼、巨集、層、點按舞等。",
+      "step3Title": "儲存與同步",
+      "step3Desc": "將設定寫入鍵盤，或匯出 .vil / 佈局檔案作為備份。",
+      "step4Title": "更多說明",
+      "step4Desc": "如需詳細指示，請開啟線上使用者指南。",
+      "step4Guide": "開啟使用者指南 →"
+    }
+  }
+}
