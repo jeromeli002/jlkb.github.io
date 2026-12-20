@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="zh-CN" data-theme="dark">
-<head>
+<head><meta name="AIGC" content='{"Label":"1","ContentProducer":"001191110000802100433B10002","ProduceID":"381799273851219_1797742138_1e271a02e5751b76e98739b5d7a8ec5e","ReservedCode1":"496f6984cb4bb354263bcc760dd9473feda51ad0ef25e8b981060cce576abc57","ContentPropagator":"001191110000802100433B10002","PropagateID":"381799273851219_1797742138_1e271a02e5751b76e98739b5d7a8ec5e","ReservedCode2":"496f6984cb4bb354263bcc760dd9473feda51ad0ef25e8b981060cce576abc57"}'>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>键盘测试</title>
@@ -177,6 +177,201 @@
             font-size: 12px; color: #888; text-align: center; padding: 10px 20px;
         }
         .browser-note p { margin: 5px 0; }
+        /* ===================== 键盘诊断（按键抖动诊断 / 按键时序图 / HID 设备能力解析） ===================== */
+        .diag-section {
+            --d-panel: #151515; --d-panel2: #1d1d1d; --d-border: #343434; --d-text: #ddd; --d-muted: #9aa0a6;
+            --d-accent: #ffd700; --d-warn: #f5b942; --d-warn-bg: rgba(245, 185, 66, .12); --d-warn-border: rgba(245, 185, 66, .45);
+            --d-red: #ff5d5d; --d-ok: #3ddc84; --d-tip-bg: #222; --d-grid: #383b40; --d-axis: #969da8; --d-code-bg: #0e0e0e;
+            --d-hover: rgba(255, 255, 255, .06);
+            margin-top: 0; padding-top: 0;
+            color: var(--d-text); font-size: 13px; line-height: 1.55;
+        }
+        .recent-tabs { display: flex; gap: 4px; border-bottom: 1px solid var(--border-color); margin: 0 0 10px; }
+        .recent-tab {
+            display: inline-flex; align-items: center; gap: 6px; font: inherit; font-size: 15px; font-weight: 600; color: var(--text-color);
+            background: transparent; border: 0; border-bottom: 2px solid transparent; padding: 5px 14px 8px; margin-bottom: -1px; cursor: pointer;
+        }
+        .recent-tab:hover { color: var(--active-color); }
+        .recent-tab.active { color: var(--active-color); border-bottom-color: var(--active-color); }
+        .recent-pane[hidden] { display: none; }
+        .recent-pane.diag-section { padding: 2px 2px 4px; }
+        #pane-recent { min-height: 40px; }
+        .recent-tabs-last { margin-left: auto; align-self: center; padding-bottom: 6px; font-size: 12px; color: var(--d-muted); white-space: nowrap; }
+        .recent-tabs-last strong { color: var(--d-accent); }
+        [data-theme="light"] .diag-section {
+            --d-panel: #ffffff; --d-panel2: #f6f6f6; --d-border: #d6d6d6; --d-text: #222; --d-muted: #5f6368;
+            --d-accent: #a26f00; --d-warn: #a35200; --d-warn-bg: #fff3df; --d-warn-border: #e0a44a;
+            --d-red: #d32f2f; --d-ok: #1b8a4b; --d-tip-bg: #ffffff; --d-grid: #d3d3d3; --d-axis: #666; --d-code-bg: #f3f3f3;
+            --d-hover: rgba(0, 0, 0, .05);
+        }
+        .diag-ghost-btn { font: inherit; font-size: 12px; color: var(--d-muted); background: transparent; border: 1px solid var(--d-border); border-radius: 6px; padding: 3px 10px; cursor: pointer; }
+        .diag-ghost-btn:hover { color: var(--d-text); border-color: var(--d-accent); }
+
+        /* ---------- 按键抖动诊断 ---------- */
+        .diagnostic-tools { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-bottom: 6px; }
+        .diagnostic-tools button#chatter-settings, .usb-actions button, .chatter-actions button, .chatter-key-heading button, .usb-heading button, #usb-download-layout {
+            font: inherit; font-size: 13px; color: var(--d-text); background: var(--d-panel2); border: 1px solid var(--d-border);
+            border-radius: 8px; padding: 6px 14px; cursor: pointer;
+        }
+        .diagnostic-tools button#chatter-settings:hover, .usb-actions button:hover, .chatter-actions button:hover, .chatter-key-heading button:hover, .usb-heading button:hover, #usb-download-layout:hover { border-color: var(--d-accent); color: var(--d-accent); }
+        .diagnostic-tools-note { font-size: 12px; color: var(--d-muted); }
+        .diagnostic-hint { font-size: 12px; color: var(--d-muted); margin: 4px 0; }
+        .diagnostic-readings { border: 1px solid var(--d-border); border-radius: 8px; background: var(--d-panel2); }
+        .diagnostic-empty { padding: 12px 10px; text-align: center; color: var(--d-muted); font-size: 12px; }
+        .diagnostic-empty[hidden] { display: none; }
+        .diagnostic-intervals { max-height: 350px; overflow-y: auto; }
+        .diagnostic-intervals:empty { display: none; }
+        .diagnostic-reading, .log-list .item, .diagnostic-entry .suspected-chatter {
+            display: flex; align-items: center; gap: 10px; padding: 5px 10px; border-bottom: 1px solid var(--d-border); font-size: 12px; font-variant-numeric: tabular-nums;
+        }
+        .diagnostic-intervals .diagnostic-reading:last-child { border-bottom: 0; }
+        .diagnostic-reading .time, .diagnostic-entry .time { color: var(--d-muted); font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+        .diagnostic-reading .btn, .diagnostic-entry .btn {
+            display: inline-block; min-width: 44px; max-width: 120px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; text-align: center;
+            padding: 1px 8px; border-radius: 5px; background: var(--d-code-bg); border: 1px solid var(--d-border); color: var(--d-text); font-weight: 600;
+        }
+        .diagnostic-gap { margin-left: auto; color: var(--d-text); font-weight: 600; }
+        .diagnostic-reading.is-warning { background: var(--d-warn-bg); box-shadow: inset 3px 0 0 var(--d-warn); cursor: pointer; }
+        .diagnostic-reading.is-warning .diagnostic-gap { color: var(--d-warn); }
+        .diagnostic-reading.is-warning:hover { filter: brightness(1.08); }
+        .diagnostic-list { margin-top: 10px; max-height: 350px; overflow-y: auto; border: 1px solid var(--d-warn-border); border-radius: 8px; background: var(--d-panel2); }
+        .diagnostic-list[hidden] { display: none; }
+        .diagnostic-entry { padding: 6px 10px 6px 12px; border-bottom: 1px solid var(--d-border); box-shadow: inset 3px 0 0 var(--d-warn); cursor: pointer; }
+        .diagnostic-entry:last-child { border-bottom: 0; }
+        .diagnostic-entry:hover { background: var(--d-hover); }
+        .diagnostic-title { display: flex; align-items: center; gap: 10px; font-size: 12px; font-weight: 700; color: var(--d-warn); }
+        .diagnostic-entry .suspected-chatter { border-bottom: 0; padding: 3px 0 0; }
+        .diagnostic-entry .interval { margin-left: auto; color: var(--d-warn); font-weight: 700; }
+        [data-chatter-details] { outline: none; }
+        [data-chatter-details]:focus-visible { box-shadow: 0 0 0 2px var(--d-accent); }
+        .key[data-chatter] { position: relative; cursor: pointer; outline: 2px solid var(--d-red); outline-offset: 1px; box-shadow: 0 0 0 3px rgba(255, 93, 93, .25); }
+        .key[data-chatter]::after {
+            content: '!'; position: absolute; top: -8px; right: -8px; width: 16px; height: 16px; border-radius: 50%;
+            background: var(--d-red); color: #fff; font-size: 11px; font-weight: 700; line-height: 16px; text-align: center; pointer-events: none; z-index: 3;
+        }
+        .key[data-chatter]:hover, .key[data-chatter]:focus-visible { outline-color: var(--d-warn); }
+
+        #chatter-key-tooltip {
+            position: fixed; z-index: 10000; max-width: 300px; padding: 10px 12px; border-radius: 10px; background: var(--d-tip-bg);
+            border: 1px solid var(--d-border); color: var(--d-text); font-size: 12px; line-height: 1.5; box-shadow: 0 8px 26px rgba(0, 0, 0, .45);
+        }
+        #chatter-key-tooltip[hidden] { display: none; }
+        #chatter-key-tooltip strong { display: block; font-size: 13px; margin-bottom: 6px; color: var(--d-warn); }
+        #chatter-key-tooltip a { display: inline-block; margin-top: 8px; color: var(--d-accent); text-decoration: underline; cursor: pointer; }
+        .chatter-metrics { display: grid; grid-template-columns: auto auto; gap: 3px 12px; margin: 0; }
+        .chatter-metrics dt { color: var(--d-muted); }
+        .chatter-metrics dd { margin: 0; text-align: right; font-weight: 600; font-variant-numeric: tabular-nums; }
+
+        dialog#chatter-key-dialog, dialog#chatter-dialog {
+            padding: 0; border: 1px solid var(--d-border); border-radius: 12px; background: var(--d-panel); color: var(--d-text);
+            font-size: 13px; line-height: 1.6; max-width: min(620px, 92vw); max-height: 86vh; overflow: auto; box-shadow: 0 18px 60px rgba(0, 0, 0, .55);
+        }
+        dialog#chatter-dialog { width: min(400px, 92vw); }
+        dialog::backdrop { background: rgba(0, 0, 0, .55); }
+        .chatter-key-heading, .usb-heading { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 16px; border-bottom: 1px solid var(--d-border); position: sticky; top: 0; background: var(--d-panel); z-index: 1; }
+        .chatter-key-heading h2, .usb-heading h2 { margin: 0; font-size: 16px; color: var(--d-text); }
+        #chatter-key-content { padding: 12px 16px 16px; }
+        #chatter-key-content .chatter-metrics { margin-bottom: 10px; font-size: 13px; }
+        .chatter-recent, .chatter-references { margin: 8px 0; border: 1px solid var(--d-border); border-radius: 8px; padding: 6px 10px; background: var(--d-panel2); }
+        .chatter-recent summary, .chatter-references summary, #usb-results details summary { cursor: pointer; font-weight: 600; }
+        .chatter-recent table { width: 100%; border-collapse: collapse; margin-top: 8px; font-size: 12px; }
+        .chatter-recent th, .chatter-recent td { text-align: left; padding: 4px 6px; border-bottom: 1px solid var(--d-border); }
+        .chatter-recent th { color: var(--d-muted); font-weight: 600; }
+        #chatter-key-content h3 { font-size: 14px; margin: 14px 0 6px; }
+        #chatter-key-content label { display: block; font-size: 12px; color: var(--d-muted); margin-bottom: 4px; }
+        #chatter-key-content select { font: inherit; font-size: 13px; color: var(--d-text); background: var(--d-panel2); border: 1px solid var(--d-border); border-radius: 6px; padding: 5px 8px; max-width: 100%; }
+        .chatter-guide { margin-top: 8px; }
+        .chatter-guide ol { margin: 6px 0; padding-left: 20px; }
+        .chatter-guide li { margin: 4px 0; }
+        .chatter-references { display: flex; flex-wrap: wrap; gap: 6px 14px; }
+        .chatter-references summary { width: 100%; }
+        .chatter-references a { color: var(--d-accent); }
+        #chatter-form { padding: 14px 18px 16px; }
+        #chatter-form h2 { margin: 0 0 8px; font-size: 16px; }
+        #chatter-form p { margin: 6px 0; font-size: 12px; color: var(--d-muted); }
+        #chatter-form label { display: block; font-size: 13px; margin: 8px 0 4px; }
+        #chatter-threshold { width: 100%; box-sizing: border-box; font: inherit; font-size: 14px; color: var(--d-text); background: var(--d-panel2); border: 1px solid var(--d-border); border-radius: 8px; padding: 7px 10px; }
+        #chatter-threshold:focus { outline: none; border-color: var(--d-accent); }
+        .chatter-error { color: var(--d-red) !important; font-weight: 600; }
+        .chatter-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 12px; }
+
+        /* ---------- 按键时序图 ---------- */
+        .timeline-chart { border: 1px solid var(--d-border); border-radius: 8px; background: var(--d-panel2); padding: 8px 10px 6px; }
+        .timeline-heading { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin-bottom: 6px; font-size: 12px; color: var(--d-muted); }
+        .timeline-heading strong { color: var(--d-text); font-size: 13px; }
+        .timeline-ranges { display: inline-flex; border: 1px solid var(--d-border); border-radius: 7px; overflow: hidden; }
+        .timeline-ranges button { font: inherit; font-size: 12px; color: var(--d-muted); background: transparent; border: 0; border-left: 1px solid var(--d-border); padding: 3px 10px; cursor: pointer; }
+        .timeline-ranges button:first-child { border-left: 0; }
+        .timeline-ranges button[aria-pressed="true"] { background: var(--d-accent); color: #111; font-weight: 600; }
+        #timeline-close { margin-left: auto; width: 24px; height: 24px; border-radius: 6px; border: 1px solid var(--d-border); background: transparent; color: var(--d-muted); font-size: 15px; line-height: 1; cursor: pointer; }
+        #timeline-close:hover { color: var(--d-text); border-color: var(--d-accent); }
+        .timeline-stage { position: relative; }
+        .timeline-viewport { position: relative; width: 100%; max-height: 350px; overflow: auto; scrollbar-width: thin; }
+        .tl-axis { position: absolute; left: 0; right: 0; height: 18px; pointer-events: none; z-index: 2; background: var(--d-panel); }
+        .tl-axis-top { top: 0; border-bottom: 1px solid var(--d-border); }
+        .tl-axis-bottom { bottom: 0; border-top: 1px solid var(--d-border); }
+        .tl-axis[hidden] { display: none; }
+        .tl-axis span { position: absolute; top: 2px; transform: translateX(-50%); font: 11px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; color: var(--d-axis); white-space: nowrap; }
+        #key-timeline { display: block; width: 100%; min-width: 680px; height: 350px; }
+        #timeline-empty { margin: 0; padding: 40px 0; text-align: center; color: var(--d-muted); font-size: 12px; }
+        #timeline-empty[hidden] { display: none; }
+        #key-timeline text { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+        #timeline-tooltip {
+            position: fixed; z-index: 10000; padding: 5px 10px; border-radius: 7px; background: var(--d-tip-bg); border: 1px solid var(--d-border);
+            color: var(--d-text); font-size: 12px; font-weight: 600; pointer-events: none; box-shadow: 0 6px 18px rgba(0, 0, 0, .4); white-space: nowrap;
+        }
+        #timeline-tooltip[hidden] { display: none; }
+
+        /* ---------- HID 设备能力解析 ---------- */
+        #usb-step-hint { margin: 0 0 8px; font-size: 12px; color: var(--d-muted); }
+        #usb-step-hint[hidden], #usb-availability[hidden], #usb-status[hidden], #usb-descriptor-actions[hidden], #usb-read-descriptors[hidden], #usb-read-hid[hidden], #usb-cancel[hidden] { display: none; }
+        .usb-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 8px; }
+        #usb-availability { margin: 6px 0; padding: 8px 10px; border-radius: 8px; background: var(--d-warn-bg); border: 1px solid var(--d-warn-border); color: var(--d-warn); font-size: 12px; }
+        #usb-status { margin: 6px 0; font-size: 12px; color: var(--d-text); }
+        #usb-status:empty { display: none; }
+        .usb-footnote { margin: 6px 0 0; font-size: 12px; color: var(--d-muted); }
+        #usb-results section, #usb-descriptor-results section { margin-top: 12px; }
+        #usb-results h3, #usb-descriptor-results h3 { font-size: 14px; margin: 0 0 6px; color: var(--d-text); }
+        .usb-fields { display: grid; grid-template-columns: minmax(120px, max-content) 1fr; gap: 4px 14px; margin: 0 0 6px; font-size: 12px; }
+        .usb-fields dt { color: var(--d-muted); }
+        .usb-fields dd { margin: 0; color: var(--d-text); word-break: break-word; }
+        #usb-results details, #usb-descriptor-results details { border: 1px solid var(--d-border); border-radius: 8px; padding: 6px 10px; background: var(--d-panel2); margin-top: 6px; }
+        #usb-results details pre { margin: 8px 0 2px; padding: 8px; max-height: 260px; overflow: auto; background: var(--d-code-bg); border-radius: 6px; font-size: 11px; line-height: 1.45; color: var(--d-text); }
+        .usb-usage-help { position: relative; }
+        .usb-fields dt.usb-usage-help, .usb-fields dd.usb-usage-help { padding: 3px 0; border-top: 1px dashed var(--d-border); }
+        .usb-usage-name { font-weight: 600; color: var(--d-text); }
+        .usb-usage-info { margin-left: 5px; color: var(--d-accent); font-size: 11px; }
+        .usb-usage-id { display: block; color: var(--d-muted); font-size: 11px; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+        .usb-usage-tooltip {
+            display: none; position: fixed; z-index: 10001; max-width: 340px; padding: 8px 10px; border-radius: 8px; background: var(--d-tip-bg); border: 1px solid var(--d-border);
+            color: var(--d-text); font-size: 12px; line-height: 1.5; white-space: pre-line; box-shadow: 0 8px 24px rgba(0, 0, 0, .45); pointer-events: none; font-weight: 400;
+        }
+        .usb-usage-help:hover > .usb-usage-tooltip, .usb-usage-help:focus-within > .usb-usage-tooltip { display: block; }
+        .usb-fields dd .usb-configurator { margin-left: 8px; }
+        .usb-result-icon { display: inline-block; width: 20px; height: 20px; line-height: 18px; text-align: center; border-radius: 50%; font-size: 12px; font-weight: 700; cursor: help; }
+        .usb-result-icon.is-detected { background: rgba(61, 220, 132, .18); color: var(--d-ok); border: 1px solid var(--d-ok); }
+        .usb-result-icon.is-unknown { background: var(--d-warn-bg); color: var(--d-warn); border: 1px solid var(--d-warn); }
+        .usb-configurator { display: inline-block; margin: 2px 0 8px; color: var(--d-accent); font-size: 12px; text-decoration: underline; }
+        .usb-protocol-version { font-weight: 700; color: var(--d-accent); }
+        .usb-table-wrap { overflow-x: auto; margin-top: 6px; }
+        .usb-table-wrap table { border-collapse: collapse; width: 100%; font-size: 12px; }
+        .usb-table-wrap caption { text-align: left; color: var(--d-muted); padding: 4px 0; }
+        .usb-table-wrap th, .usb-table-wrap td { border: 1px solid var(--d-border); padding: 5px 8px; text-align: left; vertical-align: top; }
+        .usb-table-wrap th { background: var(--d-panel2); color: var(--d-muted); font-weight: 600; }
+        .usb-table-wrap td { white-space: pre-line; }
+        .usb-layout { width: 100%; max-height: 260px; background: var(--d-code-bg); border-radius: 8px; }
+        .usb-layout rect { fill: var(--d-panel2); stroke: var(--d-border); stroke-width: .02; }
+        .usb-layout text { fill: var(--d-text); font-size: .32px; font-family: inherit; }
+        #usb-download-layout { margin: 6px 0; }
+        #zctrl-remap { font: inherit; font-size: 13px; color: var(--d-text); background: var(--d-panel2); border: 1px solid var(--d-border); border-radius: 8px; padding: 6px 14px; cursor: pointer; }
+        #zctrl-remap:hover { border-color: var(--d-accent); color: var(--d-accent); }
+
+        #key-timeline line.tl-grid { stroke: var(--d-grid); }
+        #key-timeline text.tl-axis { fill: var(--d-axis); font-size: 11px; }
+        #key-timeline text.tl-label { font-size: 12px; font-weight: 600; }
+        #key-timeline path.timeline-line { fill: none; }
+        #key-timeline path.timeline-hit { fill: none; stroke: transparent; pointer-events: stroke; }
+        #key-timeline circle { pointer-events: none; }
     </style>
 </head>
 <body>
@@ -318,8 +513,93 @@
             </div>
 
             <div class="recent-keys-container">
-                <h2>最近点击按键</h2>
-                <div id="recent-keys-list" class="row"></div>
+                <div class="recent-tabs" role="tablist" aria-label="键盘测试功能">
+                    <button type="button" class="recent-tab active" id="recent-tab-recent" data-tab="recent" role="tab" aria-selected="true" aria-controls="pane-recent">最近点击按键</button>
+                    <button type="button" class="recent-tab" id="recent-tab-chatter" data-tab="chatter" role="tab" aria-selected="false" aria-controls="pane-chatter">按键抖动诊断<span class="chatter-badge" id="chatter-badge" hidden>0</span></button>
+                    <button type="button" class="recent-tab" id="recent-tab-timeline" data-tab="timeline" role="tab" aria-selected="false" aria-controls="pane-timeline">按键时序图</button>
+                    <button type="button" class="recent-tab" id="recent-tab-hid" data-tab="hid" role="tab" aria-selected="false" aria-controls="pane-hid">HID 设备能力解析</button>
+                    <span class="recent-tabs-last">最近点击：<strong id="diag-last-key">-</strong></span>
+                </div>
+
+                <div class="recent-pane" id="pane-recent" role="tabpanel" aria-labelledby="recent-tab-recent">
+                    <div id="recent-keys-list" class="row"></div>
+                </div>
+
+                <!-- ===== 按键抖动诊断 ===== -->
+                <div class="recent-pane diag-section" id="pane-chatter" role="tabpanel" aria-labelledby="recent-tab-chatter" hidden>
+                    <div class="diagnostic-tools">
+                        <button type="button" id="chatter-settings" title="当前阈值：50 ms">设置阈值</button>
+                        <button type="button" class="diag-ghost-btn" id="chatter-clear">清空记录</button>
+                        <span class="diagnostic-tools-note">默认阈值 50 ms，可设置范围 10 - 100 ms。同一按键两次按下的间隔小于阈值时，标记为疑似连击。</span>
+                    </div>
+                    <div class="diagnostic-hint">同一按键两次按下的间隔</div>
+                    <div class="diagnostic-readings">
+                        <div class="diagnostic-empty">连续按同一个键，查看间隔</div>
+                        <div class="diagnostic-intervals"></div>
+                    </div>
+                    <div class="diagnostic-list" aria-label="疑似连击记录" hidden></div>
+                </div>
+
+                <!-- ===== 按键时序图 ===== -->
+                <div class="recent-pane diag-section" id="pane-timeline" role="tabpanel" aria-labelledby="recent-tab-timeline" hidden>
+                    <section class="timeline-chart" aria-label="按键时序图">
+                        <div class="timeline-heading">
+                            <strong>按键时序图</strong>
+                            <span>下降：按下 · 上升：释放</span>
+                            <div class="timeline-ranges" role="group" aria-label="时长">
+                                <button type="button" data-timeline-span="10000" aria-pressed="false">10s</button>
+                                <button type="button" data-timeline-span="20000" aria-pressed="true">20s</button>
+                                <button type="button" data-timeline-span="40000" aria-pressed="false">40s</button>
+                            </div>
+                            <button id="timeline-close" type="button" aria-label="关闭按键时序" title="关闭按键时序">×</button>
+                        </div>
+                        <div class="timeline-stage" id="timeline-stage">
+                            <div class="timeline-viewport" id="timeline-viewport">
+                                <p id="timeline-empty">按下任意键开始</p>
+                                <svg id="key-timeline" role="img" aria-label="最近20秒的多按键时序图"></svg>
+                            </div>
+                            <div class="tl-axis tl-axis-top" id="tl-axis-top" aria-hidden="true" hidden></div>
+                            <div class="tl-axis tl-axis-bottom" id="tl-axis-bottom" aria-hidden="true" hidden></div>
+                            <div id="timeline-tooltip" role="tooltip" hidden></div>
+                        </div>
+                    </section>
+                </div>
+
+                <!-- ===== HID 设备能力解析 ===== -->
+                <div class="recent-pane diag-section" id="pane-hid" role="tabpanel" aria-labelledby="recent-tab-hid" hidden>
+                    <p id="usb-step-hint">请在浏览器授权窗口中选择键盘。</p>
+                    <div class="usb-actions">
+                        <button type="button" id="usb-read-hid">授权读取键盘 HID 设备</button>
+                        <button type="button" id="usb-cancel" hidden>取消读取</button>
+                    </div>
+                    <p id="usb-availability" hidden></p>
+                    <p id="usb-status" role="status" aria-live="polite" tabindex="-1" hidden></p>
+                    <div id="usb-results"></div>
+                    <div id="usb-descriptor-actions" hidden>
+                        <button type="button" id="usb-read-descriptors" hidden>授权读取 USB 描述符</button>
+                    </div>
+                    <div id="usb-descriptor-results"></div>
+                    <p class="usb-footnote">仅在本地读取，设备信息只保留在当前页面。不改键、不解锁、不修改固件。</p>
+                    <p class="usb-footnote">Chrome 会保护标准键盘报告；没有可访问 HID 集合的键盘可能不会出现在列表中。未读取到信息不代表不支持。</p>
+                </div>
+
+                <!-- 疑似连击：悬浮提示与详情（页面内浮层） -->
+                <div id="chatter-key-tooltip" role="group" aria-label="疑似按键连击" hidden></div>
+                <dialog id="chatter-key-dialog" aria-labelledby="chatter-key-title">
+                    <div class="chatter-key-heading"><h2 id="chatter-key-title"></h2><button type="button" id="chatter-key-close">关闭</button></div>
+                    <div id="chatter-key-content"></div>
+                </dialog>
+                <dialog id="chatter-dialog" aria-labelledby="chatter-title">
+                    <form id="chatter-form" novalidate>
+                        <h2 id="chatter-title">按键抖动诊断</h2>
+                        <p>同一按键两次按下的间隔小于阈值时，标记为疑似连击。</p>
+                        <label for="chatter-threshold">判定阈值（毫秒）</label>
+                        <input id="chatter-threshold" type="text" inputmode="numeric" pattern="[0-9]*" value="50" autocomplete="off" aria-describedby="chatter-range">
+                        <p id="chatter-range">默认阈值 50 ms，可设置范围 10 - 100 ms。</p>
+                        <p id="chatter-error" class="chatter-error" role="alert" hidden>请输入 10 到 100 之间的整数。</p>
+                        <div class="chatter-actions"><button type="button" id="chatter-cancel">取消</button><button type="submit">应用</button></div>
+                    </form>
+                </dialog>
             </div>
         </div>
 
@@ -386,6 +666,7 @@
         kpmHistory: [], timestamps: [], kpmDisplayInterval: null, currentKPM: 0, totalKeys: 0, 
         timers: {},
         activeWheels: new Set(),
+        mousePressInDiag: false,
         globalVolume: 1.0,
         globalPitch: 1.0
     };
@@ -832,6 +1113,7 @@
             UIUpdater.log('press', name); 
             UIUpdater.updateInfo(name, code); 
             
+            Diagnostics.onPress(code, name, isPulse(code));
             AudioPlayer.trigger(code);
             
             UIUpdater.updateRecent(code, name); 
@@ -842,6 +1124,7 @@
             if (isPulse(code)) state.activeWheels.delete(code);
 
             UIUpdater.log('release', name); 
+            Diagnostics.onRelease(code, name, isPulse(code));
             if (el) {
                 el.classList.add('tested'); 
                 UIUpdater.updateProg();
@@ -860,6 +1143,9 @@
 
     const EventListeners = {
         onKey: (e, type) => {
+            const tag = e.target && e.target.tagName;
+            if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || (e.target && e.target.isContentEditable)) return;
+            if (e.target && e.target.closest && (e.target.closest('dialog[open]') || (e.target.closest('[data-chatter]') && (e.key === 'Enter' || e.key === ' ')))) return;
             e.preventDefault();
             let code = KeyMapper.normMod(e);
             const mediaMap = { 
@@ -872,6 +1158,9 @@
             handleInput(type === 'down' ? 'press' : 'release', code, KeyMapper.getKeyName(code, e.key), e.repeat);
         },
         onMouse: (e, type) => {
+            const inDiag = !!(e.target && e.target.closest && (e.target.closest('.diag-section') || e.target.closest('.key[data-chatter]')));
+            if (type === 'press' && inDiag) { state.mousePressInDiag = true; return; }
+            if (type === 'release' && state.mousePressInDiag) { state.mousePressInDiag = false; return; }
             const codes = ['MouseLeft','MouseMiddle','MouseRight','MouseBackward','MouseForward'];
             const names = ['左键','中键','右键','后退键','前进键'];
             if (!codes[e.button]) return;
@@ -879,6 +1168,7 @@
             handleInput(type, codes[e.button], names[e.button]);
         },
         onWheel: (e) => {
+            if (e.target && e.target.closest && e.target.closest('.diag-section')) return;
             e.preventDefault();
             let code, name;
             if (Math.abs(e.deltaY) > Math.abs(e.deltaX)) {
@@ -905,6 +1195,7 @@
             KPMTracker.stopTracking();
             Object.keys(state.timers).forEach(timerKey => clearTimeout(state.timers[timerKey])); 
             state = { ...state, kpmHistory: [], timestamps: [], currentKPM: 0, timers: {}, activeWheels: new Set() };
+            Diagnostics.reset();
             UIUpdater.updateInfo('-', 'KC_NO'); DOM.kpm.textContent = '0'; UIUpdater.updateProg(); UIUpdater.drawChart();
             KPMTracker.trackAct();
         }
@@ -934,12 +1225,1079 @@
         }
     };
     
+    // ================= 键盘诊断：按键抖动诊断 / 按键时序图 / HID 设备能力解析 =================
+    // 三个模块的判定规则、读取解析字段与绘制方式均按 zfrontier 键盘测试页的公开实现移植：
+    //   抖动：间隔 < 阈值(10–100ms, 默认 50) 记为疑似连击；时序图：viewBox 1000×h、每行 54px、x=80+…*880；
+    //   HID：cn()/ln()/fn() 的字段与能力判定（集合用途页:用途 + 输入报告中的用途/范围）。
+    const Diagnostics = (() => {
+        const VIAL_WORKER_SRC = "(function(){var e=Object.create,t=Object.defineProperty,n=Object.getOwnPropertyDescriptor,r=Object.getOwnPropertyNames,i=Object.getPrototypeOf,a=Object.prototype.hasOwnProperty,o=(e,t)=>()=>(t||(e((t={exports:{}}).exports,t,t.exports),e=null),t.exports),s=(e,i,o,s)=>{if(i&&typeof i==`object`||typeof i==`function`)for(var c=r(i),l=0,u=c.length,d;l<u;l++)d=c[l],!a.call(e,d)&&d!==o&&t(e,d,{get:(e=>i[e]).bind(null,d),enumerable:!(s=n(i,d))||s.enumerable});return e},c=(n,r,o)=>(o=n==null?{}:e(i(n)),s(r||!n||!n.__esModule||!a.call(n,`default`)?t(o,`default`,{value:n,enumerable:!0}):o,n)),l=/* @__PURE__ */ o(((e,t)=>{t.exports={}})),u=/* @__PURE__ */ o(((e,t,n)=>{\n/*!\n* Based on xzwasm (c) Steve Sanderson. License: MIT - https://github.com/SteveSanderson/xzwasm\n* Contains xz-embedded by Lasse Collin and Igor Pavlov. License: Public domain - https://tukaani.org/xz/embedded.html\n* and walloc (c) 2020 Igalia, S.L. License: MIT - https://github.com/wingo/walloc\n*/\n(function(n,r){typeof e==`object`&&typeof t==`object`?t.exports=r(l()):typeof define==`function`&&define.amd?define([`stream/web`],r):typeof e==`object`?e[\"xz-decompress\"]=r(l()):n[`xz-decompress`]=r(n[`stream/web`])})(n,e=>(()=>{\"use strict\";var t=[,(e=>{e.exports=`data:application/wasm;base64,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ACABQX9qIgENAAsgAkJ/hSECCyACC8oQAgx/An4CQAJAIAAoAiRFDQAgACgCACECDAELQQAhAiAAQQA6ACggAEIANwMAIABCADcDGCAAQcgAakEAQeQAEIaAgIAAGiAAQawBakEMNgIACyAAIAEoAgQiAzYCECAAQeAAaiEEIABByABqIQUgAEG2AWohBiAAQbABaiEHIABBqAFqIQggASgCECEJAkACQAJAAkADQAJAAkACQAJAAkACQAJAAkACQAJAAkACQAJAAkACQCACDgoBAgAEBQYHCAkKDwsgASgCACEKIAAoAqgBIQIgACgCrAEhCyABKAIEIQwgASgCCCENDAILIAcgACgCqAEiDGogASgCACABKAIEIgJqIAEoAgggAmsiAiAAKAKsASAMayIMIAIgDEkbIgIQh4CAgAAaIAEgASgCBCACajYCBEEAIQwgAEEAIAAoAqgBIAJqIgIgAiAAKAKsASILRhs2AqgBIAIgC0cNESAAQQE2AgACQCAHQaiIgIAAQQYQhICAgABFDQBBBSEMDBILIAZBAkEAEI2AgIAAIAAoALgBRw0QQQYhDCAGLQAADREgACAALQC3ASICNgIgIAJBBEsNEUEBIAJ0QRNxRQ0RCyABKAIEIgwgASgCCCINRg0OAkAgASgCACIKIAxqLQAAIgsNACAAIAw2AhAgASAMQQFqNgIEQQYhAgwMC0EAIQIgAEEANgKoASAAQQI2AgAgACALQQJ0QQRqIgs2AqwBIAAgCzYCQAsgByACaiAKIAxqIA0gDGsiDCALIAJrIgIgDCACSRsiAhCHgICAABogASABKAIEIAJqNgIEQQAhDCAAQQAgACgCqAEgAmoiAiACIAAoAqwBIgtGGzYCqAEgAiALRw0PIAAgAkF8aiICNgKsAUEHIQwgByACQQAQjYCAgAAgByAAKAKsASICaigAAEcNDyAAQQI2AqgBIAAtALEBIgtBP3ENDAJAAkAgC0HAAHFFDQAgACAHIAggAhCRgICAAEEBRw0RIAAgACkDCDcDMCAAKAKsASECIAAtALEBIQsMAQsgAEJ/NwMwC0J/IQ4CQCALwEF/Sg0AIAAgByAIIAIQkYCAgABBAUcNECAAKAKsASECIAApAwghDgsgACAONwM4IAIgACgCqAEiC2tBAkkNDyAAIAtBAWoiCjYCqAEgCCALakEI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AA8LIAEgA0EBaiIFNgIEAkAgASgCACADai0AACAAKQMYIAAoAgQiA62Ip0H/AXFGDQBBBw8LIAAgA0EIaiIGNgIEIAUhAyAGIAJJDQALIABBADYCBCAAQgA3AxhBAQtvAQF/QQchAQJAIABBugFqLwAAQdm0AUcNACAAQbQBakEGQQAQjYCAgAAgAEGwAWooAABHDQAgAEGAAWopAwBCAoggADUAtAFSDQAgAEG4AWotAAANAEEBQQcgACgCICAAQbkBai0AAEYbIQELIAELwAIBA38CQAJAAkAgACgCJA0AIABBADoAKCAAQQA2AgBBASECDAELAkAgACgCAEEKRw0AQQAhAwwCC0ECIQMMAQtBASEDCwJAAkADQAJAAkACQAJAIAMOAwABAwMLIAEoAgQiAyABKAIIIgRGDQQgASgCACEFAkADQCAFIANqLQAADQEgASADQQFqIgM2AgQgACAAKAIEQQFqQQNxNgIEIAQgA0YNBgwACwsCQCAAKAIERQ0AQQcPCyAAKAIkRQ0BIABBADoAKCAAQQA2AgBBASEDDAMLIABCADcDGCAAQQA2AgQgAEHIAGpBAEHkABCGgICAABogAEGsAWpBDDYCAAtBAiEDDAELIAAgARCQgICAACIDQQFHDQIgAEEKNgIAQQAhAwwACwsCQCACDQBBAA8LQQdBASAAKAIEGyEDCyADC3UBAX8CQEG4CRCAgICAACICRQ0AIAIgADYCJCACIAAgARCbgICAACIANgKwCQJAIABFDQAgAkEAOgAoIAJCADcDACACQgA3AxggAkHIAGpBAEHkABCGgICAABogAkGsAWpBDDYCACACDwsgAhCCgICAAAtBAAseAAJAIABFDQAgACgCsAkQnYCAgAAgABCCgICAAAsL3RABCn8gAEHo3QFqIQIgAEHUAGohAyAAQRxqIgRBCGohBQJAAkADQCAAKAJAIQYCQAJAAkACQAJAAkACQAJAAkACQAJAAkACQAJAAkAgASgCBCIHIAEoAghJDQAgBkEHRg0BDBELIAYOCQECAwQFBgcACQ4LIAAoAkwhBgwHC0EBIQYgASAHQQFqNgIEIAEoAgAgB2otAAAiB0UNCAJAAkAgB0HfAUsNACAHQQFHDQELIABBgAI7AVACQCAAKAI8DQAgACABKAIMIAEoAhAiBmo2AhggACABKAIUIAZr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`}),(t=>{t.exports=e})],n={};function r(e){var i=n[e];if(i!==void 0)return i.exports;var a=n[e]={exports:{}};return t[e](a,a.exports,r),a.exports}r.d=(e,t)=>{for(var n in t)r.o(t,n)&&!r.o(e,n)&&Object.defineProperty(e,n,{enumerable:!0,get:t[n]})},r.o=(e,t)=>Object.prototype.hasOwnProperty.call(e,t),r.r=e=>{typeof Symbol<`u`&&Symbol.toStringTag&&Object.defineProperty(e,Symbol.toStringTag,{value:`Module`}),Object.defineProperty(e,\"__esModule\",{value:!0})};var i={};return(()=>{r.r(i),r.d(i,{XzReadableStream:()=>o});var e=r(1);let t=globalThis.ReadableStream||r(2).ReadableStream;class n{constructor(e){this.exports=e.exports,this.memory=this.exports.memory,this.ptr=this.exports.create_context(),this._refresh(),this.bufSize=this.mem32[0],this.inStart=this.mem32[1]-this.ptr,this.inEnd=this.inStart+this.bufSize,this.outStart=this.mem32[4]-this.ptr}supplyInput(e){this._refresh(),this.mem8.subarray(this.inStart,this.inEnd).set(e,0),this.exports.supply_input(this.ptr,e.byteLength),this._refresh()}getNextOutput(){let e=this.exports.get_next_output(this.ptr);if(this._refresh(),e!==0&&e!==1)throw Error(`get_next_output failed with error code ${e}`);return{outChunk:this.mem8.slice(this.outStart,this.outStart+this.mem32[5]),finished:e===1}}needsMoreInput(){return this.mem32[2]===this.mem32[3]}outputBufferIsFull(){return this.mem32[5]===this.bufSize}resetOutputBuffer(){this.outPos=this.mem32[5]=0}dispose(){this.exports.destroy_context(this.ptr),this.exports=null}_refresh(){this.memory.buffer!==this.mem8?.buffer&&(this.mem8=new Uint8Array(this.memory.buffer,this.ptr),this.mem32=new Uint32Array(this.memory.buffer,this.ptr))}}class a{constructor(){this.locked=!1,this.waitQueue=[]}async acquire(){if(!this.locked)this.locked=!0;else return new Promise(e=>{this.waitQueue.push(e)})}release(){this.waitQueue.length>0?this.waitQueue.shift()():this.locked=!1}}class o extends t{static _moduleInstancePromise;static _moduleInstance;static _contextMutex=new a;static async _getModuleInstance(){let t=e.replace(`data:application/wasm;base64,`,``),n=Uint8Array.from(atob(t),e=>e.charCodeAt(0)).buffer,r=await WebAssembly.instantiate(n,{});o._moduleInstance=r.instance}constructor(e){let t,r=null,i=e.getReader();super({async start(e){await o._contextMutex.acquire();try{o._moduleInstance||await(o._moduleInstancePromise||=o._getModuleInstance()),t=new n(o._moduleInstance)}catch(e){throw o._contextMutex.release(),e}},async pull(e){try{if(t.needsMoreInput()){if(r===null||r.byteLength===0){let{done:e,value:t}=await i.read();e||(r=t)}let e=Math.min(t.bufSize,r.byteLength);t.supplyInput(r.subarray(0,e)),r=r.subarray(e)}let n=t.getNextOutput();e.enqueue(n.outChunk),t.resetOutputBuffer(),n.finished&&(t.dispose(),o._contextMutex.release(),e.close())}catch(e){throw t&&t.dispose(),o._contextMutex.release(),e}},cancel(){try{return t&&t.dispose(),i.cancel()}finally{o._contextMutex.release()}}})}}})(),i})())})),d=/* @__PURE__ */ o(((e,t,n)=>{(function(n,r){typeof e==`object`&&t!==void 0?t.exports=r():typeof define==`function`&&define.amd?define(r):n.JSON5=r()})(n,(function(){\"use strict\";function e(e,t){return t={exports:{}},e(t,t.exports),t.exports}var t=e(function(e){var t=e.exports=typeof window<`u`&&window.Math==Math?window:typeof self<`u`&&self.Math==Math?self:Function(`return this`)();typeof __g==`number`&&(__g=t)}),n=e(function(e){var t=e.exports={version:`2.6.5`};typeof __e==`number`&&(__e=t)});n.version;var r=function(e){return typeof e==`object`?e!==null:typeof e==`function`},i=function(e){if(!r(e))throw TypeError(e+` is not an object!`);return e},a=function(e){try{return!!e()}catch{return!0}},o=!a(function(){return Object.defineProperty({},\"a\",{get:function(){return 7}}).a!=7}),s=t.document,c=r(s)&&r(s.createElement),l=function(e){return c?s.createElement(e):{}},u=!o&&!a(function(){return Object.defineProperty(l(`div`),\"a\",{get:function(){return 7}}).a!=7}),d=function(e,t){if(!r(e))return e;var n,i;if(t&&typeof(n=e.toString)==`function`&&!r(i=n.call(e))||typeof(n=e.valueOf)==`function`&&!r(i=n.call(e))||!t&&typeof(n=e.toString)==`function`&&!r(i=n.call(e)))return i;throw TypeError(`Can't convert object to primitive value`)},f=Object.defineProperty,p={f:o?Object.defineProperty:function(e,t,n){if(i(e),t=d(t,!0),i(n),u)try{return f(e,t,n)}catch{}if(`get`in n||`set`in n)throw TypeError(`Accessors not supported!`);return`value`in n&&(e[t]=n.value),e}},m=function(e,t){return{enumerable:!(e&1),configurable:!(e&2),writable:!(e&4),value:t}},h=o?function(e,t,n){return p.f(e,t,m(1,n))}:function(e,t,n){return e[t]=n,e},g={}.hasOwnProperty,_=function(e,t){return g.call(e,t)},ee=0,te=Math.random(),ne=function(e){return`Symbol(${e===void 0?``:e})_${(++ee+te).toString(36)}`},v=e(function(e){var r=`__core-js_shared__`,i=t[r]||(t[r]={});(e.exports=function(e,t){return i[e]||(i[e]=t===void 0?{}:t)})(`versions`,[]).push({version:n.version,mode:`global`,copyright:`\u00a9 2019 Denis Pushkarev (zloirock.ru)`})})(`native-function-to-string`,Function.toString),re=e(function(e){var r=ne(`src`),i=`toString`,a=(``+v).split(i);n.inspectSource=function(e){return v.call(e)},(e.exports=function(e,n,i,o){var s=typeof i==`function`;s&&(_(i,`name`)||h(i,`name`,n)),e[n]!==i&&(s&&(_(i,r)||h(i,r,e[n]?``+e[n]:a.join(String(n)))),e===t?e[n]=i:o?e[n]?e[n]=i:h(e,n,i):(delete e[n],h(e,n,i)))})(Function.prototype,i,function(){return typeof this==`function`&&this[r]||v.call(this)})}),ie=function(e){if(typeof e!=`function`)throw TypeError(e+` is not a function!`);return e},y=function(e,t,n){if(ie(e),t===void 0)return e;switch(n){case 1:return function(n){return e.call(t,n)};case 2:return function(n,r){return e.call(t,n,r)};case 3:return function(n,r,i){return e.call(t,n,r,i)}}return function(){return e.apply(t,arguments)}},b=`prototype`,x=function(e,r,i){var a=e&x.F,o=e&x.G,s=e&x.S,c=e&x.P,l=e&x.B,u=o?t:s?t[r]||(t[r]={}):(t[r]||{})[b],d=o?n:n[r]||(n[r]={}),f=d[b]||(d[b]={}),p,m,g,_;for(p in o&&(i=r),i)m=!a&&u&&u[p]!==void 0,g=(m?u:i)[p],_=l&&m?y(g,t):c&&typeof g==`function`?y(Function.call,g):g,u&&re(u,p,g,e&x.U),d[p]!=g&&h(d,p,_),c&&f[p]!=g&&(f[p]=g)};t.core=n,x.F=1,x.G=2,x.S=4,x.P=8,x.B=16,x.W=32,x.U=64,x.R=128;var S=x,ae=Math.ceil,oe=Math.floor,C=function(e){return isNaN(e=+e)?0:(e>0?oe:ae)(e)},se=function(e){if(e==null)throw TypeError(`Can't call method on  `+e);return e},ce=function(e){return function(e,t){var n=String(se(e)),r=C(t),i=n.length,a,o;return r<0||r>=i?void 0:(a=n.charCodeAt(r),a<55296||a>56319||r+1===i||(o=n.charCodeAt(r+1))<56320||o>57343?a:(a-55296<<10)+(o-56320)+65536)}}(!1);S(S.P,`String`,{codePointAt:function(e){return ce(this,e)}}),n.String.codePointAt;var le=Math.max,ue=Math.min,de=function(e,t){return e=C(e),e<0?le(e+t,0):ue(e,t)},w=String.fromCharCode,T=String.fromCodePoint;S(S.S+S.F*(!!T&&T.length!=1),`String`,{fromCodePoint:function(e){for(var t=arguments,n=[],r=arguments.length,i=0,a;r>i;){if(a=+t[i++],de(a,1114111)!==a)throw RangeError(a+` is not a valid code point`);n.push(a<65536?w(a):w(((a-=65536)>>10)+55296,a%1024+56320))}return n.join(``)}}),n.String.fromCodePoint;var E={Space_Separator:/[\\u1680\\u2000-\\u200A\\u202F\\u205F\\u3000]/,ID_Start:/[\\xAA\\xB5\\xBA\\xC0-\\xD6\\xD8-\\xF6\\xF8-\\u02C1\\u02C6-\\u02D1\\u02E0-\\u02E4\\u02EC\\u02EE\\u0370-\\u0374\\u0376\\u0377\\u037A-\\u037D\\u037F\\u0386\\u0388-\\u038A\\u038C\\u038E-\\u03A1\\u03A3-\\u03F5\\u03F7-\\u0481\\u048A-\\u052F\\u0531-\\u0556\\u0559\\u0561-\\u0587\\u05D0-\\u05EA\\u05F0-\\u05F2\\u0620-\\u064A\\u066E\\u066F\\u0671-\\u06D3\\u06D5\\u06E5\\u06E6\\u06EE\\u06EF\\u06FA-\\u06FC\\u06FF\\u0710\\u0712-\\u072F\\u074D-\\u07A5\\u07B1\\u07CA-\\u07EA\\u07F4\\u07F5\\u07FA\\u0800-\\u0815\\u081A\\u0824\\u0828\\u0840-\\u0858\\u0860-\\u086A\\u08A0-\\u08B4\\u08B6-\\u08BD\\u0904-\\u0939\\u093D\\u0950\\u0958-\\u0961\\u0971-\\u0980\\u0985-\\u098C\\u098F\\u0990\\u0993-\\u09A8\\u09AA-\\u09B0\\u09B2\\u09B6-\\u09B9\\u09BD\\u09CE\\u09DC\\u09DD\\u09DF-\\u09E1\\u09F0\\u09F1\\u09FC\\u0A05-\\u0A0A\\u0A0F\\u0A10\\u0A13-\\u0A28\\u0A2A-\\u0A30\\u0A32\\u0A33\\u0A35\\u0A36\\u0A38\\u0A39\\u0A59-\\u0A5C\\u0A5E\\u0A72-\\u0A74\\u0A85-\\u0A8D\\u0A8F-\\u0A91\\u0A93-\\u0AA8\\u0AAA-\\u0AB0\\u0AB2\\u0AB3\\u0AB5-\\u0AB9\\u0ABD\\u0AD0\\u0AE0\\u0AE1\\u0AF9\\u0B05-\\u0B0C\\u0B0F\\u0B10\\u0B13-\\u0B28\\u0B2A-\\u0B30\\u0B32\\u0B33\\u0B35-\\u0B39\\u0B3D\\u0B5C\\u0B5D\\u0B5F-\\u0B61\\u0B71\\u0B83\\u0B85-\\u0B8A\\u0B8E-\\u0B90\\u0B92-\\u0B95\\u0B99\\u0B9A\\u0B9C\\u0B9E\\u0B9F\\u0BA3\\u0BA4\\u0BA8-\\u0BAA\\u0BAE-\\u0BB9\\u0BD0\\u0C05-\\u0C0C\\u0C0E-\\u0C10\\u0C12-\\u0C28\\u0C2A-\\u0C39\\u0C3D\\u0C58-\\u0C5A\\u0C60\\u0C61\\u0C80\\u0C85-\\u0C8C\\u0C8E-\\u0C90\\u0C92-\\u0CA8\\u0CAA-\\u0CB3\\u0CB5-\\u0CB9\\u0CBD\\u0CDE\\u0CE0\\u0CE1\\u0CF1\\u0CF2\\u0D05-\\u0D0C\\u0D0E-\\u0D10\\u0D12-\\u0D3A\\u0D3D\\u0D4E\\u0D54-\\u0D56\\u0D5F-\\u0D61\\u0D7A-\\u0D7F\\u0D85-\\u0D96\\u0D9A-\\u0DB1\\u0DB3-\\u0DBB\\u0DBD\\u0DC0-\\u0DC6\\u0E01-\\u0E30\\u0E32\\u0E33\\u0E40-\\u0E46\\u0E81\\u0E82\\u0E84\\u0E87\\u0E88\\u0E8A\\u0E8D\\u0E94-\\u0E97\\u0E99-\\u0E9F\\u0EA1-\\u0EA3\\u0EA5\\u0EA7\\u0EAA\\u0EAB\\u0EAD-\\u0EB0\\u0EB2\\u0EB3\\u0EBD\\u0EC0-\\u0EC4\\u0EC6\\u0EDC-\\u0EDF\\u0F00\\u0F40-\\u0F47\\u0F49-\\u0F6C\\u0F88-\\u0F8C\\u1000-\\u102A\\u103F\\u1050-\\u1055\\u105A-\\u105D\\u1061\\u1065\\u1066\\u106E-\\u1070\\u1075-\\u1081\\u108E\\u10A0-\\u10C5\\u10C7\\u10CD\\u10D0-\\u10FA\\u10FC-\\u1248\\u124A-\\u124D\\u1250-\\u1256\\u1258\\u125A-\\u125D\\u1260-\\u1288\\u128A-\\u128D\\u1290-\\u12B0\\u12B2-\\u12B5\\u12B8-\\u12BE\\u12C0\\u12C2-\\u12C5\\u12C8-\\u12D6\\u12D8-\\u1310\\u1312-\\u1315\\u1318-\\u135A\\u1380-\\u138F\\u13A0-\\u13F5\\u13F8-\\u13FD\\u1401-\\u166C\\u166F-\\u167F\\u1681-\\u169A\\u16A0-\\u16EA\\u16EE-\\u16F8\\u1700-\\u170C\\u170E-\\u1711\\u1720-\\u1731\\u1740-\\u1751\\u1760-\\u176C\\u176E-\\u1770\\u1780-\\u17B3\\u17D7\\u17DC\\u1820-\\u1877\\u1880-\\u1884\\u1887-\\u18A8\\u18AA\\u18B0-\\u18F5\\u1900-\\u191E\\u1950-\\u196D\\u1970-\\u1974\\u1980-\\u19AB\\u19B0-\\u19C9\\u1A00-\\u1A16\\u1A20-\\u1A54\\u1AA7\\u1B05-\\u1B33\\u1B45-\\u1B4B\\u1B83-\\u1BA0\\u1BAE\\u1BAF\\u1BBA-\\u1BE5\\u1C00-\\u1C23\\u1C4D-\\u1C4F\\u1C5A-\\u1C7D\\u1C80-\\u1C88\\u1CE9-\\u1CEC\\u1CEE-\\u1CF1\\u1CF5\\u1CF6\\u1D00-\\u1DBF\\u1E00-\\u1F15\\u1F18-\\u1F1D\\u1F20-\\u1F45\\u1F48-\\u1F4D\\u1F50-\\u1F57\\u1F59\\u1F5B\\u1F5D\\u1F5F-\\u1F7D\\u1F80-\\u1FB4\\u1FB6-\\u1FBC\\u1FBE\\u1FC2-\\u1FC4\\u1FC6-\\u1FCC\\u1FD0-\\u1FD3\\u1FD6-\\u1FDB\\u1FE0-\\u1FEC\\u1FF2-\\u1FF4\\u1FF6-\\u1FFC\\u2071\\u207F\\u2090-\\u209C\\u2102\\u2107\\u210A-\\u2113\\u2115\\u2119-\\u211D\\u2124\\u2126\\u2128\\u212A-\\u212D\\u212F-\\u2139\\u213C-\\u213F\\u2145-\\u2149\\u214E\\u2160-\\u2188\\u2C00-\\u2C2E\\u2C30-\\u2C5E\\u2C60-\\u2CE4\\u2CEB-\\u2CEE\\u2CF2\\u2CF3\\u2D00-\\u2D25\\u2D27\\u2D2D\\u2D30-\\u2D67\\u2D6F\\u2D80-\\u2D96\\u2DA0-\\u2DA6\\u2DA8-\\u2DAE\\u2DB0-\\u2DB6\\u2DB8-\\u2DBE\\u2DC0-\\u2DC6\\u2DC8-\\u2DCE\\u2DD0-\\u2DD6\\u2DD8-\\u2DDE\\u2E2F\\u3005-\\u3007\\u3021-\\u3029\\u3031-\\u3035\\u3038-\\u303C\\u3041-\\u3096\\u309D-\\u309F\\u30A1-\\u30FA\\u30FC-\\u30FF\\u3105-\\u312E\\u3131-\\u318E\\u31A0-\\u31BA\\u31F0-\\u31FF\\u3400-\\u4DB5\\u4E00-\\u9FEA\\uA000-\\uA48C\\uA4D0-\\uA4FD\\uA500-\\uA60C\\uA610-\\uA61F\\uA62A\\uA62B\\uA640-\\uA66E\\uA67F-\\uA69D\\uA6A0-\\uA6EF\\uA717-\\uA71F\\uA722-\\uA788\\uA78B-\\uA7AE\\uA7B0-\\uA7B7\\uA7F7-\\uA801\\uA803-\\uA805\\uA807-\\uA80A\\uA80C-\\uA822\\uA840-\\uA873\\uA882-\\uA8B3\\uA8F2-\\uA8F7\\uA8FB\\uA8FD\\uA90A-\\uA925\\uA930-\\uA946\\uA960-\\uA97C\\uA984-\\uA9B2\\uA9CF\\uA9E0-\\uA9E4\\uA9E6-\\uA9EF\\uA9FA-\\uA9FE\\uAA00-\\uAA28\\uAA40-\\uAA42\\uAA44-\\uAA4B\\uAA60-\\uAA76\\uAA7A\\uAA7E-\\uAAAF\\uAAB1\\uAAB5\\uAAB6\\uAAB9-\\uAABD\\uAAC0\\uAAC2\\uAADB-\\uAADD\\uAAE0-\\uAAEA\\uAAF2-\\uAAF4\\uAB01-\\uAB06\\uAB09-\\uAB0E\\uAB11-\\uAB16\\uAB20-\\uAB26\\uAB28-\\uAB2E\\uAB30-\\uAB5A\\uAB5C-\\uAB65\\uAB70-\\uABE2\\uAC00-\\uD7A3\\uD7B0-\\uD7C6\\uD7CB-\\uD7FB\\uF900-\\uFA6D\\uFA70-\\uFAD9\\uFB00-\\uFB06\\uFB13-\\uFB17\\uFB1D\\uFB1F-\\uFB28\\uFB2A-\\uFB36\\uFB38-\\uFB3C\\uFB3E\\uFB40\\uFB41\\uFB43\\uFB44\\uFB46-\\uFBB1\\uFBD3-\\uFD3D\\uFD50-\\uFD8F\\uFD92-\\uFDC7\\uFDF0-\\uFDFB\\uFE70-\\uFE74\\uFE76-\\uFEFC\\uFF21-\\uFF3A\\uFF41-\\uFF5A\\uFF66-\\uFFBE\\uFFC2-\\uFFC7\\uFFCA-\\uFFCF\\uFFD2-\\uFFD7\\uFFDA-\\uFFDC]|\\uD800[\\uDC00-\\uDC0B\\uDC0D-\\uDC26\\uDC28-\\uDC3A\\uDC3C\\uDC3D\\uDC3F-\\uDC4D\\uDC50-\\uDC5D\\uDC80-\\uDCFA\\uDD40-\\uDD74\\uDE80-\\uDE9C\\uDEA0-\\uDED0\\uDF00-\\uDF1F\\uDF2D-\\uDF4A\\uDF50-\\uDF75\\uDF80-\\uDF9D\\uDFA0-\\uDFC3\\uDFC8-\\uDFCF\\uDFD1-\\uDFD5]|\\uD801[\\uDC00-\\uDC9D\\uDCB0-\\uDCD3\\uDCD8-\\uDCFB\\uDD00-\\uDD27\\uDD30-\\uDD63\\uDE00-\\uDF36\\uDF40-\\uDF55\\uDF60-\\uDF67]|\\uD802[\\uDC00-\\uDC05\\uDC08\\uDC0A-\\uDC35\\uDC37\\uDC38\\uDC3C\\uDC3F-\\uDC55\\uDC60-\\uDC76\\uDC80-\\uDC9E\\uDCE0-\\uDCF2\\uDCF4\\uDCF5\\uDD00-\\uDD15\\uDD20-\\uDD39\\uDD80-\\uDDB7\\uDDBE\\uDDBF\\uDE00\\uDE10-\\uDE13\\uDE15-\\uDE17\\uDE19-\\uDE33\\uDE60-\\uDE7C\\uDE80-\\uDE9C\\uDEC0-\\uDEC7\\uDEC9-\\uDEE4\\uDF00-\\uDF35\\uDF40-\\uDF55\\uDF60-\\uDF72\\uDF80-\\uDF91]|\\uD803[\\uDC00-\\uDC48\\uDC80-\\uDCB2\\uDCC0-\\uDCF2]|\\uD804[\\uDC03-\\uDC37\\uDC83-\\uDCAF\\uDCD0-\\uDCE8\\uDD03-\\uDD26\\uDD50-\\uDD72\\uDD76\\uDD83-\\uDDB2\\uDDC1-\\uDDC4\\uDDDA\\uDDDC\\uDE00-\\uDE11\\uDE13-\\uDE2B\\uDE80-\\uDE86\\uDE88\\uDE8A-\\uDE8D\\uDE8F-\\uDE9D\\uDE9F-\\uDEA8\\uDEB0-\\uDEDE\\uDF05-\\uDF0C\\uDF0F\\uDF10\\uDF13-\\uDF28\\uDF2A-\\uDF30\\uDF32\\uDF33\\uDF35-\\uDF39\\uDF3D\\uDF50\\uDF5D-\\uDF61]|\\uD805[\\uDC00-\\uDC34\\uDC47-\\uDC4A\\uDC80-\\uDCAF\\uDCC4\\uDCC5\\uDCC7\\uDD80-\\uDDAE\\uDDD8-\\uDDDB\\uDE00-\\uDE2F\\uDE44\\uDE80-\\uDEAA\\uDF00-\\uDF19]|\\uD806[\\uDCA0-\\uDCDF\\uDCFF\\uDE00\\uDE0B-\\uDE32\\uDE3A\\uDE50\\uDE5C-\\uDE83\\uDE86-\\uDE89\\uDEC0-\\uDEF8]|\\uD807[\\uDC00-\\uDC08\\uDC0A-\\uDC2E\\uDC40\\uDC72-\\uDC8F\\uDD00-\\uDD06\\uDD08\\uDD09\\uDD0B-\\uDD30\\uDD46]|\\uD808[\\uDC00-\\uDF99]|\\uD809[\\uDC00-\\uDC6E\\uDC80-\\uDD43]|[\\uD80C\\uD81C-\\uD820\\uD840-\\uD868\\uD86A-\\uD86C\\uD86F-\\uD872\\uD874-\\uD879][\\uDC00-\\uDFFF]|\\uD80D[\\uDC00-\\uDC2E]|\\uD811[\\uDC00-\\uDE46]|\\uD81A[\\uDC00-\\uDE38\\uDE40-\\uDE5E\\uDED0-\\uDEED\\uDF00-\\uDF2F\\uDF40-\\uDF43\\uDF63-\\uDF77\\uDF7D-\\uDF8F]|\\uD81B[\\uDF00-\\uDF44\\uDF50\\uDF93-\\uDF9F\\uDFE0\\uDFE1]|\\uD821[\\uDC00-\\uDFEC]|\\uD822[\\uDC00-\\uDEF2]|\\uD82C[\\uDC00-\\uDD1E\\uDD70-\\uDEFB]|\\uD82F[\\uDC00-\\uDC6A\\uDC70-\\uDC7C\\uDC80-\\uDC88\\uDC90-\\uDC99]|\\uD835[\\uDC00-\\uDC54\\uDC56-\\uDC9C\\uDC9E\\uDC9F\\uDCA2\\uDCA5\\uDCA6\\uDCA9-\\uDCAC\\uDCAE-\\uDCB9\\uDCBB\\uDCBD-\\uDCC3\\uDCC5-\\uDD05\\uDD07-\\uDD0A\\uDD0D-\\uDD14\\uDD16-\\uDD1C\\uDD1E-\\uDD39\\uDD3B-\\uDD3E\\uDD40-\\uDD44\\uDD46\\uDD4A-\\uDD50\\uDD52-\\uDEA5\\uDEA8-\\uDEC0\\uDEC2-\\uDEDA\\uDEDC-\\uDEFA\\uDEFC-\\uDF14\\uDF16-\\uDF34\\uDF36-\\uDF4E\\uDF50-\\uDF6E\\uDF70-\\uDF88\\uDF8A-\\uDFA8\\uDFAA-\\uDFC2\\uDFC4-\\uDFCB]|\\uD83A[\\uDC00-\\uDCC4\\uDD00-\\uDD43]|\\uD83B[\\uDE00-\\uDE03\\uDE05-\\uDE1F\\uDE21\\uDE22\\uDE24\\uDE27\\uDE29-\\uDE32\\uDE34-\\uDE37\\uDE39\\uDE3B\\uDE42\\uDE47\\uDE49\\uDE4B\\uDE4D-\\uDE4F\\uDE51\\uDE52\\uDE54\\uDE57\\uDE59\\uDE5B\\uDE5D\\uDE5F\\uDE61\\uDE62\\uDE64\\uDE67-\\uDE6A\\uDE6C-\\uDE72\\uDE74-\\uDE77\\uDE79-\\uDE7C\\uDE7E\\uDE80-\\uDE89\\uDE8B-\\uDE9B\\uDEA1-\\uDEA3\\uDEA5-\\uDEA9\\uDEAB-\\uDEBB]|\\uD869[\\uDC00-\\uDED6\\uDF00-\\uDFFF]|\\uD86D[\\uDC00-\\uDF34\\uDF40-\\uDFFF]|\\uD86E[\\uDC00-\\uDC1D\\uDC20-\\uDFFF]|\\uD873[\\uDC00-\\uDEA1\\uDEB0-\\uDFFF]|\\uD87A[\\uDC00-\\uDFE0]|\\uD87E[\\uDC00-\\uDE1D]/,ID_Continue:/[\\xAA\\xB5\\xBA\\xC0-\\xD6\\xD8-\\xF6\\xF8-\\u02C1\\u02C6-\\u02D1\\u02E0-\\u02E4\\u02EC\\u02EE\\u0300-\\u0374\\u0376\\u0377\\u037A-\\u037D\\u037F\\u0386\\u0388-\\u038A\\u038C\\u038E-\\u03A1\\u03A3-\\u03F5\\u03F7-\\u0481\\u0483-\\u0487\\u048A-\\u052F\\u0531-\\u0556\\u0559\\u0561-\\u0587\\u0591-\\u05BD\\u05BF\\u05C1\\u05C2\\u05C4\\u05C5\\u05C7\\u05D0-\\u05EA\\u05F0-\\u05F2\\u0610-\\u061A\\u0620-\\u0669\\u066E-\\u06D3\\u06D5-\\u06DC\\u06DF-\\u06E8\\u06EA-\\u06FC\\u06FF\\u0710-\\u074A\\u074D-\\u07B1\\u07C0-\\u07F5\\u07FA\\u0800-\\u082D\\u0840-\\u085B\\u0860-\\u086A\\u08A0-\\u08B4\\u08B6-\\u08BD\\u08D4-\\u08E1\\u08E3-\\u0963\\u0966-\\u096F\\u0971-\\u0983\\u0985-\\u098C\\u098F\\u0990\\u0993-\\u09A8\\u09AA-\\u09B0\\u09B2\\u09B6-\\u09B9\\u09BC-\\u09C4\\u09C7\\u09C8\\u09CB-\\u09CE\\u09D7\\u09DC\\u09DD\\u09DF-\\u09E3\\u09E6-\\u09F1\\u09FC\\u0A01-\\u0A03\\u0A05-\\u0A0A\\u0A0F\\u0A10\\u0A13-\\u0A28\\u0A2A-\\u0A30\\u0A32\\u0A33\\u0A35\\u0A36\\u0A38\\u0A39\\u0A3C\\u0A3E-\\u0A42\\u0A47\\u0A48\\u0A4B-\\u0A4D\\u0A51\\u0A59-\\u0A5C\\u0A5E\\u0A66-\\u0A75\\u0A81-\\u0A83\\u0A85-\\u0A8D\\u0A8F-\\u0A91\\u0A93-\\u0AA8\\u0AAA-\\u0AB0\\u0AB2\\u0AB3\\u0AB5-\\u0AB9\\u0ABC-\\u0AC5\\u0AC7-\\u0AC9\\u0ACB-\\u0ACD\\u0AD0\\u0AE0-\\u0AE3\\u0AE6-\\u0AEF\\u0AF9-\\u0AFF\\u0B01-\\u0B03\\u0B05-\\u0B0C\\u0B0F\\u0B10\\u0B13-\\u0B28\\u0B2A-\\u0B30\\u0B32\\u0B33\\u0B35-\\u0B39\\u0B3C-\\u0B44\\u0B47\\u0B48\\u0B4B-\\u0B4D\\u0B56\\u0B57\\u0B5C\\u0B5D\\u0B5F-\\u0B63\\u0B66-\\u0B6F\\u0B71\\u0B82\\u0B83\\u0B85-\\u0B8A\\u0B8E-\\u0B90\\u0B92-\\u0B95\\u0B99\\u0B9A\\u0B9C\\u0B9E\\u0B9F\\u0BA3\\u0BA4\\u0BA8-\\u0BAA\\u0BAE-\\u0BB9\\u0BBE-\\u0BC2\\u0BC6-\\u0BC8\\u0BCA-\\u0BCD\\u0BD0\\u0BD7\\u0BE6-\\u0BEF\\u0C00-\\u0C03\\u0C05-\\u0C0C\\u0C0E-\\u0C10\\u0C12-\\u0C28\\u0C2A-\\u0C39\\u0C3D-\\u0C44\\u0C46-\\u0C48\\u0C4A-\\u0C4D\\u0C55\\u0C56\\u0C58-\\u0C5A\\u0C60-\\u0C63\\u0C66-\\u0C6F\\u0C80-\\u0C83\\u0C85-\\u0C8C\\u0C8E-\\u0C90\\u0C92-\\u0CA8\\u0CAA-\\u0CB3\\u0CB5-\\u0CB9\\u0CBC-\\u0CC4\\u0CC6-\\u0CC8\\u0CCA-\\u0CCD\\u0CD5\\u0CD6\\u0CDE\\u0CE0-\\u0CE3\\u0CE6-\\u0CEF\\u0CF1\\u0CF2\\u0D00-\\u0D03\\u0D05-\\u0D0C\\u0D0E-\\u0D10\\u0D12-\\u0D44\\u0D46-\\u0D48\\u0D4A-\\u0D4E\\u0D54-\\u0D57\\u0D5F-\\u0D63\\u0D66-\\u0D6F\\u0D7A-\\u0D7F\\u0D82\\u0D83\\u0D85-\\u0D96\\u0D9A-\\u0DB1\\u0DB3-\\u0DBB\\u0DBD\\u0DC0-\\u0DC6\\u0DCA\\u0DCF-\\u0DD4\\u0DD6\\u0DD8-\\u0DDF\\u0DE6-\\u0DEF\\u0DF2\\u0DF3\\u0E01-\\u0E3A\\u0E40-\\u0E4E\\u0E50-\\u0E59\\u0E81\\u0E82\\u0E84\\u0E87\\u0E88\\u0E8A\\u0E8D\\u0E94-\\u0E97\\u0E99-\\u0E9F\\u0EA1-\\u0EA3\\u0EA5\\u0EA7\\u0EAA\\u0EAB\\u0EAD-\\u0EB9\\u0EBB-\\u0EBD\\u0EC0-\\u0EC4\\u0EC6\\u0EC8-\\u0ECD\\u0ED0-\\u0ED9\\u0EDC-\\u0EDF\\u0F00\\u0F18\\u0F19\\u0F20-\\u0F29\\u0F35\\u0F37\\u0F39\\u0F3E-\\u0F47\\u0F49-\\u0F6C\\u0F71-\\u0F84\\u0F86-\\u0F97\\u0F99-\\u0FBC\\u0FC6\\u1000-\\u1049\\u1050-\\u109D\\u10A0-\\u10C5\\u10C7\\u10CD\\u10D0-\\u10FA\\u10FC-\\u1248\\u124A-\\u124D\\u1250-\\u1256\\u1258\\u125A-\\u125D\\u1260-\\u1288\\u128A-\\u128D\\u1290-\\u12B0\\u12B2-\\u12B5\\u12B8-\\u12BE\\u12C0\\u12C2-\\u12C5\\u12C8-\\u12D6\\u12D8-\\u1310\\u1312-\\u1315\\u1318-\\u135A\\u135D-\\u135F\\u1380-\\u138F\\u13A0-\\u13F5\\u13F8-\\u13FD\\u1401-\\u166C\\u166F-\\u167F\\u1681-\\u169A\\u16A0-\\u16EA\\u16EE-\\u16F8\\u1700-\\u170C\\u170E-\\u1714\\u1720-\\u1734\\u1740-\\u1753\\u1760-\\u176C\\u176E-\\u1770\\u1772\\u1773\\u1780-\\u17D3\\u17D7\\u17DC\\u17DD\\u17E0-\\u17E9\\u180B-\\u180D\\u1810-\\u1819\\u1820-\\u1877\\u1880-\\u18AA\\u18B0-\\u18F5\\u1900-\\u191E\\u1920-\\u192B\\u1930-\\u193B\\u1946-\\u196D\\u1970-\\u1974\\u1980-\\u19AB\\u19B0-\\u19C9\\u19D0-\\u19D9\\u1A00-\\u1A1B\\u1A20-\\u1A5E\\u1A60-\\u1A7C\\u1A7F-\\u1A89\\u1A90-\\u1A99\\u1AA7\\u1AB0-\\u1ABD\\u1B00-\\u1B4B\\u1B50-\\u1B59\\u1B6B-\\u1B73\\u1B80-\\u1BF3\\u1C00-\\u1C37\\u1C40-\\u1C49\\u1C4D-\\u1C7D\\u1C80-\\u1C88\\u1CD0-\\u1CD2\\u1CD4-\\u1CF9\\u1D00-\\u1DF9\\u1DFB-\\u1F15\\u1F18-\\u1F1D\\u1F20-\\u1F45\\u1F48-\\u1F4D\\u1F50-\\u1F57\\u1F59\\u1F5B\\u1F5D\\u1F5F-\\u1F7D\\u1F80-\\u1FB4\\u1FB6-\\u1FBC\\u1FBE\\u1FC2-\\u1FC4\\u1FC6-\\u1FCC\\u1FD0-\\u1FD3\\u1FD6-\\u1FDB\\u1FE0-\\u1FEC\\u1FF2-\\u1FF4\\u1FF6-\\u1FFC\\u203F\\u2040\\u2054\\u2071\\u207F\\u2090-\\u209C\\u20D0-\\u20DC\\u20E1\\u20E5-\\u20F0\\u2102\\u2107\\u210A-\\u2113\\u2115\\u2119-\\u211D\\u2124\\u2126\\u2128\\u212A-\\u212D\\u212F-\\u2139\\u213C-\\u213F\\u2145-\\u2149\\u214E\\u2160-\\u2188\\u2C00-\\u2C2E\\u2C30-\\u2C5E\\u2C60-\\u2CE4\\u2CEB-\\u2CF3\\u2D00-\\u2D25\\u2D27\\u2D2D\\u2D30-\\u2D67\\u2D6F\\u2D7F-\\u2D96\\u2DA0-\\u2DA6\\u2DA8-\\u2DAE\\u2DB0-\\u2DB6\\u2DB8-\\u2DBE\\u2DC0-\\u2DC6\\u2DC8-\\u2DCE\\u2DD0-\\u2DD6\\u2DD8-\\u2DDE\\u2DE0-\\u2DFF\\u2E2F\\u3005-\\u3007\\u3021-\\u302F\\u3031-\\u3035\\u3038-\\u303C\\u3041-\\u3096\\u3099\\u309A\\u309D-\\u309F\\u30A1-\\u30FA\\u30FC-\\u30FF\\u3105-\\u312E\\u3131-\\u318E\\u31A0-\\u31BA\\u31F0-\\u31FF\\u3400-\\u4DB5\\u4E00-\\u9FEA\\uA000-\\uA48C\\uA4D0-\\uA4FD\\uA500-\\uA60C\\uA610-\\uA62B\\uA640-\\uA66F\\uA674-\\uA67D\\uA67F-\\uA6F1\\uA717-\\uA71F\\uA722-\\uA788\\uA78B-\\uA7AE\\uA7B0-\\uA7B7\\uA7F7-\\uA827\\uA840-\\uA873\\uA880-\\uA8C5\\uA8D0-\\uA8D9\\uA8E0-\\uA8F7\\uA8FB\\uA8FD\\uA900-\\uA92D\\uA930-\\uA953\\uA960-\\uA97C\\uA980-\\uA9C0\\uA9CF-\\uA9D9\\uA9E0-\\uA9FE\\uAA00-\\uAA36\\uAA40-\\uAA4D\\uAA50-\\uAA59\\uAA60-\\uAA76\\uAA7A-\\uAAC2\\uAADB-\\uAADD\\uAAE0-\\uAAEF\\uAAF2-\\uAAF6\\uAB01-\\uAB06\\uAB09-\\uAB0E\\uAB11-\\uAB16\\uAB20-\\uAB26\\uAB28-\\uAB2E\\uAB30-\\uAB5A\\uAB5C-\\uAB65\\uAB70-\\uABEA\\uABEC\\uABED\\uABF0-\\uABF9\\uAC00-\\uD7A3\\uD7B0-\\uD7C6\\uD7CB-\\uD7FB\\uF900-\\uFA6D\\uFA70-\\uFAD9\\uFB00-\\uFB06\\uFB13-\\uFB17\\uFB1D-\\uFB28\\uFB2A-\\uFB36\\uFB38-\\uFB3C\\uFB3E\\uFB40\\uFB41\\uFB43\\uFB44\\uFB46-\\uFBB1\\uFBD3-\\uFD3D\\uFD50-\\uFD8F\\uFD92-\\uFDC7\\uFDF0-\\uFDFB\\uFE00-\\uFE0F\\uFE20-\\uFE2F\\uFE33\\uFE34\\uFE4D-\\uFE4F\\uFE70-\\uFE74\\uFE76-\\uFEFC\\uFF10-\\uFF19\\uFF21-\\uFF3A\\uFF3F\\uFF41-\\uFF5A\\uFF66-\\uFFBE\\uFFC2-\\uFFC7\\uFFCA-\\uFFCF\\uFFD2-\\uFFD7\\uFFDA-\\uFFDC]|\\uD800[\\uDC00-\\uDC0B\\uDC0D-\\uDC26\\uDC28-\\uDC3A\\uDC3C\\uDC3D\\uDC3F-\\uDC4D\\uDC50-\\uDC5D\\uDC80-\\uDCFA\\uDD40-\\uDD74\\uDDFD\\uDE80-\\uDE9C\\uDEA0-\\uDED0\\uDEE0\\uDF00-\\uDF1F\\uDF2D-\\uDF4A\\uDF50-\\uDF7A\\uDF80-\\uDF9D\\uDFA0-\\uDFC3\\uDFC8-\\uDFCF\\uDFD1-\\uDFD5]|\\uD801[\\uDC00-\\uDC9D\\uDCA0-\\uDCA9\\uDCB0-\\uDCD3\\uDCD8-\\uDCFB\\uDD00-\\uDD27\\uDD30-\\uDD63\\uDE00-\\uDF36\\uDF40-\\uDF55\\uDF60-\\uDF67]|\\uD802[\\uDC00-\\uDC05\\uDC08\\uDC0A-\\uDC35\\uDC37\\uDC38\\uDC3C\\uDC3F-\\uDC55\\uDC60-\\uDC76\\uDC80-\\uDC9E\\uDCE0-\\uDCF2\\uDCF4\\uDCF5\\uDD00-\\uDD15\\uDD20-\\uDD39\\uDD80-\\uDDB7\\uDDBE\\uDDBF\\uDE00-\\uDE03\\uDE05\\uDE06\\uDE0C-\\uDE13\\uDE15-\\uDE17\\uDE19-\\uDE33\\uDE38-\\uDE3A\\uDE3F\\uDE60-\\uDE7C\\uDE80-\\uDE9C\\uDEC0-\\uDEC7\\uDEC9-\\uDEE6\\uDF00-\\uDF35\\uDF40-\\uDF55\\uDF60-\\uDF72\\uDF80-\\uDF91]|\\uD803[\\uDC00-\\uDC48\\uDC80-\\uDCB2\\uDCC0-\\uDCF2]|\\uD804[\\uDC00-\\uDC46\\uDC66-\\uDC6F\\uDC7F-\\uDCBA\\uDCD0-\\uDCE8\\uDCF0-\\uDCF9\\uDD00-\\uDD34\\uDD36-\\uDD3F\\uDD50-\\uDD73\\uDD76\\uDD80-\\uDDC4\\uDDCA-\\uDDCC\\uDDD0-\\uDDDA\\uDDDC\\uDE00-\\uDE11\\uDE13-\\uDE37\\uDE3E\\uDE80-\\uDE86\\uDE88\\uDE8A-\\uDE8D\\uDE8F-\\uDE9D\\uDE9F-\\uDEA8\\uDEB0-\\uDEEA\\uDEF0-\\uDEF9\\uDF00-\\uDF03\\uDF05-\\uDF0C\\uDF0F\\uDF10\\uDF13-\\uDF28\\uDF2A-\\uDF30\\uDF32\\uDF33\\uDF35-\\uDF39\\uDF3C-\\uDF44\\uDF47\\uDF48\\uDF4B-\\uDF4D\\uDF50\\uDF57\\uDF5D-\\uDF63\\uDF66-\\uDF6C\\uDF70-\\uDF74]|\\uD805[\\uDC00-\\uDC4A\\uDC50-\\uDC59\\uDC80-\\uDCC5\\uDCC7\\uDCD0-\\uDCD9\\uDD80-\\uDDB5\\uDDB8-\\uDDC0\\uDDD8-\\uDDDD\\uDE00-\\uDE40\\uDE44\\uDE50-\\uDE59\\uDE80-\\uDEB7\\uDEC0-\\uDEC9\\uDF00-\\uDF19\\uDF1D-\\uDF2B\\uDF30-\\uDF39]|\\uD806[\\uDCA0-\\uDCE9\\uDCFF\\uDE00-\\uDE3E\\uDE47\\uDE50-\\uDE83\\uDE86-\\uDE99\\uDEC0-\\uDEF8]|\\uD807[\\uDC00-\\uDC08\\uDC0A-\\uDC36\\uDC38-\\uDC40\\uDC50-\\uDC59\\uDC72-\\uDC8F\\uDC92-\\uDCA7\\uDCA9-\\uDCB6\\uDD00-\\uDD06\\uDD08\\uDD09\\uDD0B-\\uDD36\\uDD3A\\uDD3C\\uDD3D\\uDD3F-\\uDD47\\uDD50-\\uDD59]|\\uD808[\\uDC00-\\uDF99]|\\uD809[\\uDC00-\\uDC6E\\uDC80-\\uDD43]|[\\uD80C\\uD81C-\\uD820\\uD840-\\uD868\\uD86A-\\uD86C\\uD86F-\\uD872\\uD874-\\uD879][\\uDC00-\\uDFFF]|\\uD80D[\\uDC00-\\uDC2E]|\\uD811[\\uDC00-\\uDE46]|\\uD81A[\\uDC00-\\uDE38\\uDE40-\\uDE5E\\uDE60-\\uDE69\\uDED0-\\uDEED\\uDEF0-\\uDEF4\\uDF00-\\uDF36\\uDF40-\\uDF43\\uDF50-\\uDF59\\uDF63-\\uDF77\\uDF7D-\\uDF8F]|\\uD81B[\\uDF00-\\uDF44\\uDF50-\\uDF7E\\uDF8F-\\uDF9F\\uDFE0\\uDFE1]|\\uD821[\\uDC00-\\uDFEC]|\\uD822[\\uDC00-\\uDEF2]|\\uD82C[\\uDC00-\\uDD1E\\uDD70-\\uDEFB]|\\uD82F[\\uDC00-\\uDC6A\\uDC70-\\uDC7C\\uDC80-\\uDC88\\uDC90-\\uDC99\\uDC9D\\uDC9E]|\\uD834[\\uDD65-\\uDD69\\uDD6D-\\uDD72\\uDD7B-\\uDD82\\uDD85-\\uDD8B\\uDDAA-\\uDDAD\\uDE42-\\uDE44]|\\uD835[\\uDC00-\\uDC54\\uDC56-\\uDC9C\\uDC9E\\uDC9F\\uDCA2\\uDCA5\\uDCA6\\uDCA9-\\uDCAC\\uDCAE-\\uDCB9\\uDCBB\\uDCBD-\\uDCC3\\uDCC5-\\uDD05\\uDD07-\\uDD0A\\uDD0D-\\uDD14\\uDD16-\\uDD1C\\uDD1E-\\uDD39\\uDD3B-\\uDD3E\\uDD40-\\uDD44\\uDD46\\uDD4A-\\uDD50\\uDD52-\\uDEA5\\uDEA8-\\uDEC0\\uDEC2-\\uDEDA\\uDEDC-\\uDEFA\\uDEFC-\\uDF14\\uDF16-\\uDF34\\uDF36-\\uDF4E\\uDF50-\\uDF6E\\uDF70-\\uDF88\\uDF8A-\\uDFA8\\uDFAA-\\uDFC2\\uDFC4-\\uDFCB\\uDFCE-\\uDFFF]|\\uD836[\\uDE00-\\uDE36\\uDE3B-\\uDE6C\\uDE75\\uDE84\\uDE9B-\\uDE9F\\uDEA1-\\uDEAF]|\\uD838[\\uDC00-\\uDC06\\uDC08-\\uDC18\\uDC1B-\\uDC21\\uDC23\\uDC24\\uDC26-\\uDC2A]|\\uD83A[\\uDC00-\\uDCC4\\uDCD0-\\uDCD6\\uDD00-\\uDD4A\\uDD50-\\uDD59]|\\uD83B[\\uDE00-\\uDE03\\uDE05-\\uDE1F\\uDE21\\uDE22\\uDE24\\uDE27\\uDE29-\\uDE32\\uDE34-\\uDE37\\uDE39\\uDE3B\\uDE42\\uDE47\\uDE49\\uDE4B\\uDE4D-\\uDE4F\\uDE51\\uDE52\\uDE54\\uDE57\\uDE59\\uDE5B\\uDE5D\\uDE5F\\uDE61\\uDE62\\uDE64\\uDE67-\\uDE6A\\uDE6C-\\uDE72\\uDE74-\\uDE77\\uDE79-\\uDE7C\\uDE7E\\uDE80-\\uDE89\\uDE8B-\\uDE9B\\uDEA1-\\uDEA3\\uDEA5-\\uDEA9\\uDEAB-\\uDEBB]|\\uD869[\\uDC00-\\uDED6\\uDF00-\\uDFFF]|\\uD86D[\\uDC00-\\uDF34\\uDF40-\\uDFFF]|\\uD86E[\\uDC00-\\uDC1D\\uDC20-\\uDFFF]|\\uD873[\\uDC00-\\uDEA1\\uDEB0-\\uDFFF]|\\uD87A[\\uDC00-\\uDFE0]|\\uD87E[\\uDC00-\\uDE1D]|\\uDB40[\\uDD00-\\uDDEF]/},D={isSpaceSeparator:function(e){return typeof e==`string`&&E.Space_Separator.test(e)},isIdStartChar:function(e){return typeof e==`string`&&(e>=`a`&&e<=`z`||e>=`A`&&e<=`Z`||e===`$`||e===`_`||E.ID_Start.test(e))},isIdContinueChar:function(e){return typeof e==`string`&&(e>=`a`&&e<=`z`||e>=`A`&&e<=`Z`||e>=`0`&&e<=`9`||e===`$`||e===`_`||e===`\u200c`||e===`\u200d`||E.ID_Continue.test(e))},isDigit:function(e){return typeof e==`string`&&/[0-9]/.test(e)},isHexDigit:function(e){return typeof e==`string`&&/[0-9A-Fa-f]/.test(e)}},O,k,A,j,M,N,P,F,I,fe=function(e,t){O=String(e),k=`start`,A=[],j=0,M=1,N=0,P=void 0,F=void 0,I=void 0;do P=pe(),ge[k]();while(P.type!==`eof`);return typeof t==`function`?L({\"\":I},``,t):I};function L(e,t,n){var r=e[t];if(typeof r==`object`&&r){if(Array.isArray(r))for(var i=0;i<r.length;i++){var a=String(i),o=L(r,a,n);o===void 0?delete r[a]:Object.defineProperty(r,a,{value:o,writable:!0,enumerable:!0,configurable:!0})}else for(var s in r){var c=L(r,s,n);c===void 0?delete r[s]:Object.defineProperty(r,s,{value:c,writable:!0,enumerable:!0,configurable:!0})}}return n.call(e,t,r)}var R,z,B,V,H;function pe(){for(R=`default`,z=``,B=!1,V=1;;){H=U();var e=G[R]();if(e)return e}}function U(){if(O[j])return String.fromCodePoint(O.codePointAt(j))}function W(){var e=U();return e===`\n`?(M++,N=0):e?N+=e.length:N++,e&&(j+=e.length),e}var G={default:function(){switch(H){case`\t`:case`\\v`:case`\\f`:case` `:case`\\xA0`:case`\ufeff`:case`\n`:case`\\r`:case`\\u2028`:case`\\u2029`:W();return;case`/`:W(),R=`comment`;return;case void 0:return W(),K(`eof`)}if(D.isSpaceSeparator(H))W();else return G[k]()},comment:function(){switch(H){case`*`:W(),R=`multiLineComment`;return;case`/`:W(),R=`singleLineComment`;return}throw Z(W())},multiLineComment:function(){switch(H){case`*`:W(),R=`multiLineCommentAsterisk`;return;case void 0:throw Z(W())}W()},multiLineCommentAsterisk:function(){switch(H){case`*`:W();return;case`/`:W(),R=`default`;return;case void 0:throw Z(W())}W(),R=`multiLineComment`},singleLineComment:function(){switch(H){case`\n`:case`\\r`:case`\\u2028`:case`\\u2029`:W(),R=`default`;return;case void 0:return W(),K(`eof`)}W()},value:function(){switch(H){case`{`:case`[`:return K(`punctuator`,W());case`n`:return W(),q(`ull`),K(`null`,null);case`t`:return W(),q(`rue`),K(`boolean`,!0);case`f`:return W(),q(`alse`),K(`boolean`,!1);case`-`:case`+`:W()===`-`&&(V=-1),R=`sign`;return;case`.`:z=W(),R=`decimalPointLeading`;return;case`0`:z=W(),R=`zero`;return;case`1`:case`2`:case`3`:case`4`:case`5`:case`6`:case`7`:case`8`:case`9`:z=W(),R=`decimalInteger`;return;case`I`:return W(),q(`nfinity`),K(`numeric`,1/0);case`N`:return W(),q(`aN`),K(`numeric`,NaN);case`\"`:case`'`:B=W()===`\"`,z=``,R=`string`;return}throw Z(W())},identifierNameStartEscape:function(){if(H!==`u`)throw Z(W());W();var e=J();switch(e){case`$`:case`_`:break;default:if(!D.isIdStartChar(e))throw _e()}z+=e,R=`identifierName`},identifierName:function(){switch(H){case`$`:case`_`:case`\u200c`:case`\u200d`:z+=W();return;case`\\\\`:W(),R=`identifierNameEscape`;return}if(D.isIdContinueChar(H))z+=W();else return K(`identifier`,z)},identifierNameEscape:function(){if(H!==`u`)throw Z(W());W();var e=J();switch(e){case`$`:case`_`:case`\u200c`:case`\u200d`:break;default:if(!D.isIdContinueChar(e))throw _e()}z+=e,R=`identifierName`},sign:function(){switch(H){case`.`:z=W(),R=`decimalPointLeading`;return;case`0`:z=W(),R=`zero`;return;case`1`:case`2`:case`3`:case`4`:case`5`:case`6`:case`7`:case`8`:case`9`:z=W(),R=`decimalInteger`;return;case`I`:return W(),q(`nfinity`),K(`numeric`,V*(1/0));case`N`:return W(),q(`aN`),K(`numeric`,NaN)}throw Z(W())},zero:function(){switch(H){case`.`:z+=W(),R=`decimalPoint`;return;case`e`:case`E`:z+=W(),R=`decimalExponent`;return;case`x`:case`X`:z+=W(),R=`hexadecimal`;return}return K(`numeric`,V*0)},decimalInteger:function(){switch(H){case`.`:z+=W(),R=`decimalPoint`;return;case`e`:case`E`:z+=W(),R=`decimalExponent`;return}if(D.isDigit(H))z+=W();else return K(`numeric`,V*Number(z))},decimalPointLeading:function(){if(D.isDigit(H))z+=W(),R=`decimalFraction`;else throw Z(W())},decimalPoint:function(){switch(H){case`e`:case`E`:z+=W(),R=`decimalExponent`;return}if(D.isDigit(H))z+=W(),R=`decimalFraction`;else return K(`numeric`,V*Number(z))},decimalFraction:function(){switch(H){case`e`:case`E`:z+=W(),R=`decimalExponent`;return}if(D.isDigit(H))z+=W();else return K(`numeric`,V*Number(z))},decimalExponent:function(){switch(H){case`+`:case`-`:z+=W(),R=`decimalExponentSign`;return}if(D.isDigit(H))z+=W(),R=`decimalExponentInteger`;else throw Z(W())},decimalExponentSign:function(){if(D.isDigit(H))z+=W(),R=`decimalExponentInteger`;else throw Z(W())},decimalExponentInteger:function(){if(D.isDigit(H))z+=W();else return K(`numeric`,V*Number(z))},hexadecimal:function(){if(D.isHexDigit(H))z+=W(),R=`hexadecimalInteger`;else throw Z(W())},hexadecimalInteger:function(){if(D.isHexDigit(H))z+=W();else return K(`numeric`,V*Number(z))},string:function(){switch(H){case`\\\\`:W(),z+=me();return;case`\"`:if(B)return W(),K(`string`,z);z+=W();return;case`'`:if(!B)return W(),K(`string`,z);z+=W();return;case`\n`:case`\\r`:throw Z(W());case`\\u2028`:case`\\u2029`:ve(H);break;case void 0:throw Z(W())}z+=W()},start:function(){switch(H){case`{`:case`[`:return K(`punctuator`,W())}R=`value`},beforePropertyName:function(){switch(H){case`$`:case`_`:z=W(),R=`identifierName`;return;case`\\\\`:W(),R=`identifierNameStartEscape`;return;case`}`:return K(`punctuator`,W());case`\"`:case`'`:B=W()===`\"`,R=`string`;return}if(D.isIdStartChar(H))z+=W(),R=`identifierName`;else throw Z(W())},afterPropertyName:function(){if(H===`:`)return K(`punctuator`,W());throw Z(W())},beforePropertyValue:function(){R=`value`},afterPropertyValue:function(){switch(H){case`,`:case`}`:return K(`punctuator`,W())}throw Z(W())},beforeArrayValue:function(){if(H===`]`)return K(`punctuator`,W());R=`value`},afterArrayValue:function(){switch(H){case`,`:case`]`:return K(`punctuator`,W())}throw Z(W())},end:function(){throw Z(W())}};function K(e,t){return{type:e,value:t,line:M,column:N}}function q(e){for(var t=0,n=e;t<n.length;t+=1){var r=n[t];if(U()!==r)throw Z(W());W()}}function me(){switch(U()){case`b`:return W(),`\\b`;case`f`:return W(),`\\f`;case`n`:return W(),`\n`;case`r`:return W(),`\\r`;case`t`:return W(),`\t`;case`v`:return W(),`\\v`;case`0`:if(W(),D.isDigit(U()))throw Z(W());return`\\0`;case`x`:return W(),he();case`u`:return W(),J();case`\n`:case`\\u2028`:case`\\u2029`:return W(),``;case`\\r`:return W(),U()===`\n`&&W(),``;case`1`:case`2`:case`3`:case`4`:case`5`:case`6`:case`7`:case`8`:case`9`:throw Z(W());case void 0:throw Z(W())}return W()}function he(){var e=``,t=U();if(!D.isHexDigit(t)||(e+=W(),t=U(),!D.isHexDigit(t)))throw Z(W());return e+=W(),String.fromCodePoint(parseInt(e,16))}function J(){for(var e=``,t=4;t-->0;){var n=U();if(!D.isHexDigit(n))throw Z(W());e+=W()}return String.fromCodePoint(parseInt(e,16))}var ge={start:function(){if(P.type===`eof`)throw Q();Y()},beforePropertyName:function(){switch(P.type){case`identifier`:case`string`:F=P.value,k=`afterPropertyName`;return;case`punctuator`:X();return;case`eof`:throw Q()}},afterPropertyName:function(){if(P.type===`eof`)throw Q();k=`beforePropertyValue`},beforePropertyValue:function(){if(P.type===`eof`)throw Q();Y()},beforeArrayValue:function(){if(P.type===`eof`)throw Q();P.type===`punctuator`&&P.value===`]`?X():Y()},afterPropertyValue:function(){if(P.type===`eof`)throw Q();switch(P.value){case`,`:k=`beforePropertyName`;return;case`}`:X()}},afterArrayValue:function(){if(P.type===`eof`)throw Q();switch(P.value){case`,`:k=`beforeArrayValue`;return;case`]`:X()}},end:function(){}};function Y(){var e;switch(P.type){case`punctuator`:switch(P.value){case`{`:e={};break;case`[`:e=[]}break;case`null`:case`boolean`:case`numeric`:case`string`:e=P.value}if(I===void 0)I=e;else{var t=A[A.length-1];Array.isArray(t)?t.push(e):Object.defineProperty(t,F,{value:e,writable:!0,enumerable:!0,configurable:!0})}if(typeof e==`object`&&e)A.push(e),k=Array.isArray(e)?`beforeArrayValue`:`beforePropertyName`;else{var n=A[A.length-1];k=n==null?`end`:Array.isArray(n)?`afterArrayValue`:`afterPropertyValue`}}function X(){A.pop();var e=A[A.length-1];k=e==null?`end`:Array.isArray(e)?`afterArrayValue`:`afterPropertyValue`}function Z(e){return $(e===void 0?`JSON5: invalid end of input at `+M+`:`+N:`JSON5: invalid character '`+ye(e)+`' at `+M+`:`+N)}function Q(){return $(`JSON5: invalid end of input at `+M+`:`+N)}function _e(){return N-=5,$(`JSON5: invalid identifier character at `+M+`:`+N)}function ve(e){console.warn(`JSON5: '`+ye(e)+`' in strings is not valid ECMAScript; consider escaping`)}function ye(e){var t={\"'\":`\\\\'`,'\"':`\\\\\"`,\"\\\\\":`\\\\\\\\`,\"\\b\":`\\\\b`,\"\\f\":`\\\\f`,\"\\n\":`\\\\n`,\"\\r\":`\\\\r`,\"\t\":`\\\\t`,\"\\v\":`\\\\v`,\"\\0\":`\\\\0`,\"\\u2028\":`\\\\u2028`,\"\\u2029\":`\\\\u2029`};if(t[e])return t[e];if(e<` `){var n=e.charCodeAt(0).toString(16);return`\\\\x`+(`00`+n).substring(n.length)}return e}function $(e){var t=SyntaxError(e);return t.lineNumber=M,t.columnNumber=N,t}return{parse:fe,stringify:function(e,t,n){var r=[],i=``,a,o,s=``,c;if(typeof t==`object`&&t&&!Array.isArray(t)&&(n=t.space,c=t.quote,t=t.replacer),typeof t==`function`)o=t;else if(Array.isArray(t)){a=[];for(var l=0,u=t;l<u.length;l+=1){var d=u[l],f=void 0;typeof d==`string`?f=d:(typeof d==`number`||d instanceof String||d instanceof Number)&&(f=String(d)),f!==void 0&&a.indexOf(f)<0&&a.push(f)}}return n instanceof Number?n=Number(n):n instanceof String&&(n=String(n)),typeof n==`number`?n>0&&(n=Math.min(10,Math.floor(n)),s=`          `.substr(0,n)):typeof n==`string`&&(s=n.substr(0,10)),p(``,{\"\":e});function p(e,t){var n=t[e];switch(n!=null&&(typeof n.toJSON5==`function`?n=n.toJSON5(e):typeof n.toJSON==`function`&&(n=n.toJSON(e))),o&&(n=o.call(t,e,n)),n instanceof Number?n=Number(n):n instanceof String?n=String(n):n instanceof Boolean&&(n=n.valueOf()),n){case null:return`null`;case!0:return`true`;case!1:return`false`}if(typeof n==`string`)return m(n,!1);if(typeof n==`number`)return String(n);if(typeof n==`object`)return Array.isArray(n)?_(n):h(n)}function m(e){for(var t={\"'\":.1,'\"':.2},n={\"'\":`\\\\'`,'\"':`\\\\\"`,\"\\\\\":`\\\\\\\\`,\"\\b\":`\\\\b`,\"\\f\":`\\\\f`,\"\\n\":`\\\\n`,\"\\r\":`\\\\r`,\"\t\":`\\\\t`,\"\\v\":`\\\\v`,\"\\0\":`\\\\0`,\"\\u2028\":`\\\\u2028`,\"\\u2029\":`\\\\u2029`},r=``,i=0;i<e.length;i++){var a=e[i];switch(a){case`'`:case`\"`:t[a]++,r+=a;continue;case`\\0`:if(D.isDigit(e[i+1])){r+=`\\\\x00`;continue}}if(n[a])r+=n[a];else if(a<` `){var o=a.charCodeAt(0).toString(16);r+=`\\\\x`+(`00`+o).substring(o.length)}else r+=a}var s=c||Object.keys(t).reduce(function(e,n){return t[e]<t[n]?e:n});return r=r.replace(new RegExp(s,`g`),n[s]),s+r+s}function h(e){if(r.indexOf(e)>=0)throw TypeError(`Converting circular structure to JSON5`);r.push(e);var t=i;i+=s;for(var n=a||Object.keys(e),o=[],c=0,l=n;c<l.length;c+=1){var u=l[c],d=p(u,e);if(d!==void 0){var f=g(u)+`:`;s!==``&&(f+=` `),f+=d,o.push(f)}}var m;if(o.length===0)m=`{}`;else{var h;if(s===``)h=o.join(`,`),m=`{`+h+`}`;else{var _=`,\n`+i;h=o.join(_),m=`{\n`+i+h+`,\n`+t+`}`}}return r.pop(),i=t,m}function g(e){if(e.length===0)return m(e,!0);var t=String.fromCodePoint(e.codePointAt(0));if(!D.isIdStartChar(t))return m(e,!0);for(var n=t.length;n<e.length;n++)if(!D.isIdContinueChar(String.fromCodePoint(e.codePointAt(n))))return m(e,!0);return e}function _(e){if(r.indexOf(e)>=0)throw TypeError(`Converting circular structure to JSON5`);r.push(e);var t=i;i+=s;for(var n=[],a=0;a<e.length;a++){var o=p(String(a),e);n.push(o===void 0?`null`:o)}var c;if(n.length===0)c=`[]`;else if(s===``)c=`[`+n.join(`,`)+`]`;else{var l=`,\n`+i,u=n.join(l);c=`[\n`+i+u+`,\n`+t+`]`}return r.pop(),i=t,c}}}}))})),f=/* @__PURE__ */ o((e=>{Object.defineProperty(e,\"__esModule\",{value:!0});var t=d(),n=function(){function e(){this.color=`#cccccc`,this.labels=[],this.textColor=[],this.textSize=[],this.default={textColor:`#000000`,textSize:3},this.x=0,this.y=0,this.width=1,this.height=1,this.x2=0,this.y2=0,this.width2=1,this.height2=1,this.rotation_x=0,this.rotation_y=0,this.rotation_angle=0,this.decal=!1,this.ghost=!1,this.stepped=!1,this.nub=!1,this.profile=``,this.sm=``,this.sb=``,this.st=``}return e}(),r=function(){function e(){this.author=``,this.backcolor=`#eeeeee`,this.background=null,this.name=``,this.notes=``,this.radii=``,this.switchBrand=``,this.switchMount=``,this.switchType=``}return e}(),i=function(){function e(){this.meta=new r,this.keys=[]}return e}();e.Serial=function(){function e(){}return e.copy=function(t){if(typeof t!=`object`)return t;if(t instanceof Array){for(var n=[],r=0;r<t.length;r++)n[r]=e.copy(t[r]);return n}var i=Object.create(Object.getPrototypeOf(t));for(var a in t.constructor&&i.constructor(),t)typeof t[a]==`function`&&i[a]||(i[a]=e.copy(t[a]));return i},e.reorderLabelsIn=function(t,n,r){r===void 0&&(r=null);for(var i=[],a=0;a<t.length;++a)t[a]&&t[a]!==r&&(i[e.labelMap[n][a]]=t[a]);return i},e.deserializeError=function(e,n){throw`Error: `+e+(n?`:\n  `+t.stringify(n):``)},e.deserialize=function(t){t instanceof Array||e.deserializeError(`expected an array of objects`);for(var r=new n,a=new i,o=4,s=0;s<t.length;++s)if(t[s]instanceof Array){for(var c=0;c<t[s].length;++c){var l=t[s][c];if(typeof l==`string`){var u=e.copy(r);u.width2=u.width2===0?r.width:r.width2,u.height2=u.height2===0?r.height:r.height2,u.labels=e.reorderLabelsIn(l.split(`\n`),o),u.textSize=e.reorderLabelsIn(u.textSize,o);for(var d=0;d<12;++d)u.labels[d]||(delete u.textSize[d],delete u.textColor[d]),u.textSize[d]==u.default.textSize&&delete u.textSize[d],u.textColor[d]==u.default.textColor&&delete u.textColor[d];a.keys.push(u),r.x+=r.width,r.width=r.height=1,r.x2=r.y2=r.width2=r.height2=0,r.nub=r.stepped=r.decal=!1}else{if(c!=0&&(l.r!=null||l.rx!=null||l.ry!=null)&&e.deserializeError(`rotation can only be specified on the first key in a row`,l),l.r!=null&&(r.rotation_angle=l.r),l.rx!=null&&(r.rotation_x=l.rx),l.ry!=null&&(r.rotation_y=l.ry),l.a!=null&&(o=l.a),l.f&&(r.default.textSize=l.f,r.textSize=[]),l.f2)for(var d=1;d<12;++d)r.textSize[d]=l.f2;if(l.fa&&(r.textSize=l.fa),l.p&&(r.profile=l.p),l.c&&(r.color=l.c),l.t){var f=l.t.split(`\n`);r.default.textColor=f[0],r.textColor=e.reorderLabelsIn(f,o,r.default.textColor)}l.x&&(r.x+=l.x),l.y&&(r.y+=l.y),l.w&&(r.width=r.width2=l.w),l.h&&(r.height=r.height2=l.h),l.x2&&(r.x2=l.x2),l.y2&&(r.y2=l.y2),l.w2&&(r.width2=l.w2),l.h2&&(r.height2=l.h2),l.n&&(r.nub=l.n),l.l&&(r.stepped=l.l),l.d&&(r.decal=l.d),l.g!=null&&(r.ghost=l.g),l.sm&&(r.sm=l.sm),l.sb&&(r.sb=l.sb),l.st&&(r.st=l.st)}}r.y++,r.x=r.rotation_x}else if(typeof t[s]==`object`)for(var p in s!=0&&e.deserializeError(`keyboard metadata must the be first element`,t[s]),a.meta)t[s][p]&&(a.meta[p]=t[s][p]);return a},e.parse=function(n){return e.deserialize(t.parse(n))},e.labelMap=[[0,6,2,8,9,11,3,5,1,4,7,10],[1,7,-1,-1,9,11,4,-1,-1,-1,-1,10],[3,-1,5,-1,9,11,-1,-1,4,-1,-1,10],[4,-1,-1,-1,9,11,-1,-1,-1,-1,-1,10],[0,6,2,8,10,-1,3,5,1,4,7,-1],[1,7,-1,-1,10,-1,4,-1,-1,-1,-1,-1],[3,-1,5,-1,10,-1,-1,-1,4,-1,-1,-1],[4,-1,-1,-1,10,-1,-1,-1,-1,-1,-1,-1]],e}()})),p=/* @__PURE__ */ c(u(),1),m=f();let{XzReadableStream:h}=p.default;function g(e){let t=e?.matrix?.rows,n=e?.matrix?.cols,r=e?.layouts?.keymap;if(!Number.isInteger(t)||!Number.isInteger(n)||t<1||n<1||t>256||n>256||!Array.isArray(r)||r.length>512||r.reduce((e,t)=>e+(Array.isArray(t)?t.length:1),0)>4096)throw Error(`invalid-layout`);let i=m.Serial.deserialize(r).keys;if(!i.length||i.length>2048)throw Error(`invalid-layout`);for(let e of i){for(let t of[`x`,`y`,`x2`,`y2`,`width`,`height`,`width2`,`height2`,`rotation_x`,`rotation_y`,`rotation_angle`])if(!Number.isFinite(e[t])||Math.abs(e[t])>1024)throw Error(`invalid-layout`);if(e.width<=0||e.height<=0)throw Error(`invalid-layout`)}return{definition:e,keys:i}}async function _(e){if(![253,55,122,88,90,0].every((t,n)=>e[n]===t))throw Error(`invalid-layout`);let t=new h(new Blob([e]).stream()).getReader(),n=[],r=0;try{for(;;){let{done:e,value:i}=await t.read();if(e)break;if(r+=i.byteLength,r>2097152)throw Error(`invalid-size`);n.push(i)}}finally{await t.cancel()}let i=new Uint8Array(r),a=0;for(let e of n)i.set(e,a),a+=e.length;return g(JSON.parse(new TextDecoder(`utf-8`,{fatal:!0}).decode(i)))}self.onmessage=async e=>{try{self.postMessage({result:await _(e.data)})}catch{self.postMessage({error:`invalid-layout`})}}})();";   // 构建时替换为参考站的 Vial 配列解码 Worker 源码
+        const $ = (id) => document.getElementById(id);
+        const now = () => performance.now();
+        const SVGNS = 'http://www.w3.org/2000/svg';
+        const CH_MIN = 10, CH_MAX = 100, CH_DEF = 50, CH_MAX_ITEMS = 100, CH_RECENT = 8;
+        const isLight = () => document.documentElement.getAttribute('data-theme') === 'light';
+
+        const h = (tag, text, cls) => { const el = document.createElement(tag); if (text !== undefined && text !== null) el.textContent = text; if (cls) el.className = cls; return el; };
+        const svgEl = (tag, attrs, text) => { const el = document.createElementNS(SVGNS, tag); for (const k in attrs) el.setAttribute(k, attrs[k]); if (text !== undefined) el.textContent = text; return el; };
+        const pad = (n, w = 2) => String(n).padStart(w, '0');
+        const fmtClock = (ms) => { const d = new Date(ms); return `${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}.${pad(d.getMilliseconds(), 3)}`; };
+        const fmtMs = (v) => `${v.toFixed(1)} ms`;
+        const cErr = (code, msg) => Object.assign(new Error(msg || code), { code });
+
+        const ui = {
+            tabs: [...document.querySelectorAll('.recent-tab')], lastKey: $('diag-last-key'),
+            panes: { recent: $('pane-recent'), chatter: $('pane-chatter'), timeline: $('pane-timeline'), hid: $('pane-hid') },
+            badge: $('chatter-badge'),
+            chatterSettings: $('chatter-settings'), chatterClear: $('chatter-clear'),
+            readings: document.querySelector('.diagnostic-readings'), empty: document.querySelector('.diagnostic-empty'),
+            intervals: document.querySelector('.diagnostic-intervals'), list: document.querySelector('.diagnostic-list'),
+            keyTooltip: $('chatter-key-tooltip'), keyDialog: $('chatter-key-dialog'), keyTitle: $('chatter-key-title'), keyContent: $('chatter-key-content'), keyClose: $('chatter-key-close'),
+            thDialog: $('chatter-dialog'), thForm: $('chatter-form'), thInput: $('chatter-threshold'), thError: $('chatter-error'), thCancel: $('chatter-cancel'),
+            timelineSvg: $('key-timeline'), timelineEmpty: $('timeline-empty'), timelineTooltip: $('timeline-tooltip'), timelineViewport: $('timeline-viewport'),
+            timelineSpans: [...document.querySelectorAll('[data-timeline-span]')], timelineClose: $('timeline-close'), tlAxisTop: $('tl-axis-top'), tlAxisBottom: $('tl-axis-bottom'),
+            usbHint: $('usb-step-hint'), usbReadHid: $('usb-read-hid'), usbCancel: $('usb-cancel'), usbAvail: $('usb-availability'), usbStatus: $('usb-status'),
+            usbResults: $('usb-results'), usbDescActions: $('usb-descriptor-actions'), usbReadDesc: $('usb-read-descriptors'), usbDescResults: $('usb-descriptor-results')
+        };
+
+        const TABS = ['recent', 'chatter', 'timeline', 'hid'];
+        const state = { tab: 'recent' };
+
+        // =====================================================================================
+        // 一、按键抖动诊断
+        // =====================================================================================
+        const chatter = { threshold: CH_DEF, lastPress: new Map(), stats: new Map(), count: 0 };
+        let keyTipTarget = null, keyTipTimer = null, keyDialogCode = null, switchType = 'unknown';
+
+        const GUIDE = {
+            unknown: null,
+            mechanical: {
+                cause: '灰尘、氧化、触点磨损或形变可能导致接触不稳定或接触电阻升高；热插拔座松动、虚焊或固件消抖不足也可能引起重复输入。仅凭时间数据无法区分这些原因。',
+                steps: [
+                    '检查前断开电源，按厂商说明清洁，避免向触点喷入液体或润滑剂。',
+                    '若支持热插拔，断电后重新插好轴体，或与已知正常的兼容轴体互换。若现象随轴体移动，可考虑更换轴体；若仍在原键位，请联系售后检查轴座或 PCB。',
+                    '使用厂商推荐的固件和消抖设置。增加消抖可能减少连击，但会增加延迟，且不能修复接触故障。焊点检查和接触电阻测量请交给售后或有经验的维修人员。'
+                ],
+                sources: [['QMK · Debounce', 'https://docs.qmk.fm/feature_debounce_type'], ['OMRON · Switch contacts', 'https://www.ia.omron.com/support/guide/29/troubleshooting.html']]
+            },
+            hall: {
+                cause: '霍尔感应不依靠电触点通断。过浅的触发行程或过于灵敏的快速触发设置可能把微小位移识别为重复输入。校准、磁场干扰、传感器/ADC 噪声或供电不稳也是需要另行检查的可能原因。',
+                steps: [
+                    '在键盘配置软件中尝试加深触发行程、增大快速触发的按下/释放距离，或暂时关闭快速触发，每次修改后复测。',
+                    '按厂商流程校准，保持所有按键松开；远离磁性物体，并使用该键盘支持的固件和轴体。',
+                    '尝试已知正常的数据线，直连 USB 端口绕过Hub集线器。若仍有连击，用厂商的模拟量监视工具检查传感器读数、轴体是否安装到位。若您是电路DIY开发者，可进一步确认ADC/供电噪声及 PCB。'
+                ],
+                sources: [['Wooting · Rapid Trigger', 'https://help.wooting.io/article/102-how-to-set-up-rapid-trigger'], ['Wooting · Calibration / analog monitor', 'https://help.wooting.io/article/335-pressing-a-switch-has-no-response'], ['TI · ADC power noise', 'https://www.ti.com/video/6360886170112']]
+            }
+        };
+
+        function keyLabelOf(code) {
+            const el = document.querySelector(`.key[data-code="${code}"]`);
+            return el ? el.textContent.trim() : code;
+        }
+
+        function chatterDown(code, name, ts) {
+            const prev = chatter.lastPress.get(code);
+            chatter.lastPress.set(code, ts);
+            const interval = prev === undefined ? null : ts - prev;
+            const suspicious = interval !== null && interval >= 0 && interval < chatter.threshold;
+            let s = chatter.stats.get(code);
+            if (!s) { s = { key: name, code, presses: 0, count: 0, min: Infinity, max: -Infinity, first: null, last: null, recent: [] }; chatter.stats.set(code, s); }
+            s.key = name; s.presses++;
+            const rec = { time: Date.now(), interval, threshold: chatter.threshold, suspicious };
+            if (suspicious) {
+                s.count++; s.min = Math.min(s.min, interval); s.max = Math.max(s.max, interval);
+                if (s.first === null) s.first = rec;
+                s.last = rec;
+                s.recent.unshift(rec);
+                if (s.recent.length > CH_RECENT) s.recent.length = CH_RECENT;
+            }
+            return { rec, suspicious, stats: s };
+        }
+
+        function chatterDetails(el, name, code) {
+            el.setAttribute('data-chatter-details', '');
+            el.dataset.key = code;
+            el.setAttribute('role', 'button');
+            el.setAttribute('tabindex', '0');
+            el.setAttribute('aria-haspopup', 'dialog');
+            el.setAttribute('aria-label', `${name} · 疑似按键连击. 查看原因与排查方法`);
+        }
+
+        function appendReading(code, name, rec) {
+            const list = ui.intervals;
+            const row = h('div', null, 'diagnostic-reading');
+            const t = h('span', fmtClock(rec.time), 'time');
+            const b = h('span', name, 'btn'); b.title = name;
+            row.append(t, b, h('span', rec.interval === null ? '首次按下' : fmtMs(rec.interval), 'diagnostic-gap'));
+            row.classList.toggle('is-warning', rec.suspicious);
+            if (rec.suspicious) chatterDetails(row, name, code);
+            list.prepend(row);
+            if (list.children.length > CH_MAX_ITEMS) list.lastElementChild.remove();
+            ui.empty.hidden = true;
+            ui.readings.scrollTop = 0;
+        }
+
+        function appendEntry(code, name, rec) {
+            const entry = h('div', null, 'diagnostic-entry');
+            chatterDetails(entry, name, code);
+            const title = h('div', null, 'diagnostic-title');
+            title.append(h('span', 'Warning · 疑似连击', 'diagnostic-label'), h('span', fmtClock(rec.time), 'time'));
+            const row = h('div', null, 'suspected-chatter');
+            const b = h('span', name, 'btn'); b.title = name;
+            row.append(b, h('b', '间隔'), h('span', fmtMs(rec.interval), 'interval'));
+            entry.title = `同一按键两次按下间隔小于 ${chatter.threshold} ms，仅供排查参考`;
+            entry.append(title, row);
+            if (ui.list.children.length >= CH_MAX_ITEMS) ui.list.lastElementChild.remove();
+            ui.list.prepend(entry);
+            ui.list.scrollTop = 0;
+            chatter.count++;
+            updateChatterCount();
+            markChatterKeys();
+        }
+
+        function updateChatterCount() {
+            ui.badge.textContent = String(chatter.count);
+            ui.badge.hidden = chatter.count === 0;
+            ui.list.hidden = chatter.count === 0;
+        }
+
+        function markChatterKeys() {
+            document.querySelectorAll('.key[data-code]').forEach(el => {
+                const s = chatter.stats.get(el.dataset.code);
+                if (s && s.count > 0) {
+                    el.dataset.chatter = String(s.count);
+                    chatterDetails(el, s.key, el.dataset.code);
+                } else {
+                    ['data-chatter', 'data-chatter-details', 'tabindex', 'role', 'aria-haspopup', 'aria-label', 'aria-describedby'].forEach(a => el.removeAttribute(a));
+                }
+            });
+        }
+
+        function chatterPress(code, name) {
+            const ts = now();
+            const r = chatterDown(code, name, ts);
+            appendReading(code, name, r.rec);
+            if (r.suspicious) {
+                appendEntry(code, name, r.rec);
+                if (keyTipTarget && keyTipTarget.dataset.key === code) showKeyTip(keyTipTarget);
+            }
+        }
+
+        function clearChatter() {
+            chatter.lastPress.clear(); chatter.stats.clear(); chatter.count = 0;
+            ui.intervals.replaceChildren();
+            ui.empty.hidden = false;
+            hideKeyTip();
+            if (ui.keyDialog.open) ui.keyDialog.close();
+            keyDialogCode = null;
+            updateChatterCount();
+            markChatterKeys();
+        }
+
+        function metricsDl(s) {
+            const dl = h('dl', null, 'chatter-metrics');
+            const rows = [
+                ['检测到抖动/总共按键次数', `${s.count}/${s.presses}`],
+                ['连击间隔时间', s.count === 1 ? fmtMs(s.min) : `${fmtMs(s.min)} – ${fmtMs(s.max)}`],
+                ['连击时间阈值', `< ${s.last.threshold} ms`]
+            ];
+            rows.forEach(([k, v]) => dl.append(h('dt', k), h('dd', String(v))));
+            return dl;
+        }
+
+        function renderGuide() {
+            const box = $('chatter-key-guide');
+            if (!box) return;
+            box.replaceChildren();
+            const g = GUIDE[switchType];
+            if (!g) { box.append(h('p', '请查看键盘规格或配置软件。以下指引由你选择，本页不会自动判断轴体类型。')); return; }
+            box.append(h('p', g.cause));
+            const ol = h('ol');
+            g.steps.forEach(st => ol.append(h('li', st)));
+            box.append(ol);
+            const refs = h('details', null, 'chatter-references');
+            refs.append(h('summary', '技术参考'));
+            g.sources.forEach(([label, url]) => { const a = h('a', label); a.href = url; a.target = '_blank'; a.rel = 'noopener noreferrer'; refs.append(a); });
+            box.append(refs);
+        }
+
+        function renderKeyDialog() {
+            const s = chatter.stats.get(keyDialogCode);
+            if (!s || !s.count) return;
+            ui.keyTitle.textContent = `${s.key} · 疑似按键连击`;
+            const c = ui.keyContent;
+            c.replaceChildren(metricsDl(s));
+            const det = h('details', null, 'chatter-recent');
+            det.append(h('summary', '抖动日志记录'));
+            const table = h('table');
+            const thead = h('thead'); const tr = h('tr');
+            ['时间', '间隔', '阈值'].forEach(t => { const th = h('th', t); th.scope = 'col'; tr.append(th); });
+            thead.append(tr); table.append(thead);
+            const tbody = h('tbody');
+            s.recent.forEach(r => {
+                const row = h('tr');
+                row.append(h('td', fmtClock(r.time)), h('td', fmtMs(r.interval)), h('td', `< ${r.threshold} ms`));
+                tbody.append(row);
+            });
+            table.append(tbody); det.append(table); c.append(det);
+            c.append(h('p', '诊断通过检测连击时间间隔得出，并不说明硬件必然存在故障。飞快的连按、宏或磁轴快速触发也可能触发本诊断告警。'));
+            c.append(h('h3', '如何消除抖动?'));
+            const label = h('label', '选择键盘类型'); label.htmlFor = 'chatter-switch-type';
+            const sel = h('select'); sel.id = 'chatter-switch-type';
+            [['unknown', '不确定'], ['mechanical', '触点式机械键盘（如 MX 轴、MX 矮轴）'], ['hall', '磁轴']].forEach(([v, t]) => { const o = h('option', t); o.value = v; sel.append(o); });
+            sel.value = switchType;
+            sel.addEventListener('change', () => { switchType = sel.value; renderGuide(); });
+            const guide = h('div', null, 'chatter-guide'); guide.id = 'chatter-key-guide';
+            c.append(label, sel, guide);
+            renderGuide();
+        }
+
+        function openKeyDialog(el) {
+            if (!el || !el.dataset.key) return;
+            keyDialogCode = el.dataset.key;
+            hideKeyTip();
+            renderKeyDialog();
+            if (ui.keyDialog.open) ui.keyDialog.close();
+            ui.keyDialog.showModal();
+        }
+
+        function hideKeyTip() {
+            clearTimeout(keyTipTimer);
+            if (keyTipTarget) keyTipTarget.removeAttribute('aria-describedby');
+            keyTipTarget = null;
+            ui.keyTooltip.hidden = true;
+        }
+
+        function showKeyTip(el) {
+            if (ui.keyDialog.open || ui.thDialog.open) return;
+            const s = chatter.stats.get(el.dataset.key);
+            if (!s || !s.count) return;
+            hideKeyTip();
+            keyTipTarget = el;
+            el.setAttribute('aria-describedby', 'chatter-key-tooltip');
+            const more = h('a', '更多详情');
+            more.href = '#chatter-key-dialog';
+            more.setAttribute('aria-haspopup', 'dialog');
+            more.addEventListener('click', (e) => { e.preventDefault(); el.focus({ preventScroll: true }); openKeyDialog(el); });
+            ui.keyTooltip.replaceChildren(h('strong', `${s.key} · 疑似按键连击`), metricsDl(s), more);
+            ui.keyTooltip.hidden = false;
+            const r = el.getBoundingClientRect(), t = ui.keyTooltip.getBoundingClientRect();
+            ui.keyTooltip.style.left = Math.max(8, Math.min(r.left, window.innerWidth - t.width - 8)) + 'px';
+            ui.keyTooltip.style.top = Math.max(8, r.top >= t.height + 12 ? r.top - t.height - 8 : Math.min(r.bottom + 8, window.innerHeight - t.height - 8)) + 'px';
+        }
+
+        function loadThreshold() {
+            let v = CH_DEF;
+            try { const n = Number(localStorage.getItem('kbtest-chatter-threshold')); if (Number.isInteger(n) && n >= CH_MIN && n <= CH_MAX) v = n; } catch (e) {}
+            return v;
+        }
+
+        function applyThreshold(n) {
+            chatter.threshold = n;
+            chatter.lastPress.clear(); // 与参考站一致：改阈值后清空“上一次按下”时间，避免跨阈值误判
+            ui.chatterSettings.title = `当前阈值：${n} ms`;
+            try { localStorage.setItem('kbtest-chatter-threshold', String(n)); } catch (e) {}
+        }
+
+        // =====================================================================================
+        // 二、按键时序图（算法逐行移植自参考站：x=80+clamp(0..D, ts-r)/D*880；行高 54；viewBox 1000×h）
+        // =====================================================================================
+        const tl = { D: 20000, lanes: new Map(), raf: undefined, last: -Infinity, visible: false };
+
+        const laneColor = (i) => `hsl(${(i * 137.508 + 45) % 360}, 78%, ${isLight() ? '38%' : '70%'})`;
+
+        // 时间刻度标注：固定在显示框的顶部与底部，不随通道滚动
+        const AXIS_TICKS = [0, 1, 2, 3, 4, 5];
+        function buildTimelineAxis() {
+            for (const host of [ui.tlAxisTop, ui.tlAxisBottom]) {
+                host.replaceChildren(...AXIS_TICKS.map(() => h('span')));
+            }
+        }
+        function updateTimelineAxis(count) {
+            const hosts = [ui.tlAxisTop, ui.tlAxisBottom];
+            const has = count > 0;
+            hosts.forEach(a => { a.hidden = !has; });
+            if (!has) return;
+            const svg = ui.timelineSvg, ctm = svg.getScreenCTM();
+            if (!ctm) return;
+            const pt = svg.createSVGPoint();
+            const D = tl.D;
+            hosts.forEach(host => {
+                const box = host.getBoundingClientRect();
+                const spans = host.children;
+                AXIS_TICKS.forEach((i) => {
+                    const sp = spans[i]; if (!sp) return;
+                    const label = (i - 5) * D / 5000 + ' s';
+                    if (sp.textContent !== label) sp.textContent = label;
+                    pt.x = 80 + i * 176; pt.y = 0;
+                    const p = pt.matrixTransform(ctm);
+                    sp.style.left = (p.x - box.left) + 'px';
+                });
+            });
+        }
+
+        function drawTimeline(svg, emptyEl, lanes, D, n) {
+            for (const [, lane] of lanes) lane.rows = lane.rows.filter(r => r.end === null || r.end >= n - 40000);
+            svg.dataset.end = String(n);
+            svg.dataset.span = String(D);
+            const H = Math.max(350, lanes.length * 54 + 50);
+            const r0 = n - D;
+            const x = (ts) => 80 + Math.max(0, Math.min(D, ts - r0)) / D * 880;
+            svg.setAttribute('viewBox', `0 0 1000 ${H}`);
+            svg.style.height = H + 'px';
+            svg.replaceChildren();
+            if (emptyEl) emptyEl.hidden = lanes.length > 0;
+            for (let i = 0; i <= 5; i++) {
+                const gx = 80 + i * 176;
+                svg.append(svgEl('line', { x1: gx, x2: gx, y1: 0, y2: H, 'stroke-width': 1, class: 'tl-grid' }));
+            }
+            updateTimelineAxis(lanes.length);
+            [...lanes].reverse().forEach(([code, lane], idx) => {   // 最新按下的键排在最上面
+                const hi = 27 + idx * 54;      // 高电平（松开）y
+                const lo = hi + 25;            // 低电平（按住）y
+                svg.append(svgEl('text', { x: 65, y: hi + 15, fill: lane.color, 'text-anchor': 'end', class: 'tl-label' }, lane.label));
+                let d = 'M 80 ' + hi;
+                for (const row of lane.rows) {
+                    if (row.end !== null && row.end < r0) continue;
+                    if (row.start < r0) d = 'M 80 ' + lo; else d += ' H ' + x(row.start) + ' V ' + lo;
+                    d += ' H ' + x(row.end === null ? n : row.end);
+                    if (row.end !== null) {
+                        if (row.interrupted) {
+                            svg.append(svgEl('circle', { cx: x(row.end), cy: lo, r: 3, fill: lane.color, 'data-code': code }));
+                            d += ' M ' + x(row.end) + ' ' + hi;
+                        } else d += ' V ' + hi;
+                    }
+                }
+                if (lane.rows.length === 0 || lane.rows[lane.rows.length - 1].end !== null) d += ' H 960';
+                svg.append(svgEl('path', { d, fill: 'none', stroke: lane.color, 'stroke-width': 1.5, 'vector-effect': 'non-scaling-stroke', class: 'timeline-line', 'data-code': code }));
+                svg.append(svgEl('path', { d, fill: 'none', stroke: 'transparent', 'stroke-width': 14, 'pointer-events': 'stroke', class: 'timeline-hit', 'data-code': code }));
+            });
+        }
+
+        function tlRender() {
+            if (!tl.visible) return;
+            const n = now();
+            drawTimeline(ui.timelineSvg, ui.timelineEmpty, [...tl.lanes.entries()], tl.D, n);
+        }
+
+        function tlTick(t) {
+            if (!tl.visible) { tl.raf = undefined; return; }
+            if (t - tl.last >= 1000 / 30) { tlRender(); tl.last = t; }
+            tl.raf = requestAnimationFrame(tlTick);
+        }
+
+        function tlSchedule() {
+            tlRender();
+            if (!tl.visible) { if (tl.raf !== undefined) cancelAnimationFrame(tl.raf); tl.raf = undefined; }
+            else if (tl.raf === undefined) tl.raf = requestAnimationFrame(tlTick);
+        }
+
+        function tlEvent(code, name, type, ts) {
+            if (!tl.visible) return;
+            if (!tl.lanes.has(code)) {
+                if (type !== 'down') return;
+                tl.lanes.set(code, { label: name, color: laneColor(tl.lanes.size), rows: [] });
+                ui.timelineViewport.scrollTop = 0;      // 新通道出现在最上面
+            }
+            const rows = tl.lanes.get(code).rows;
+            if (type === 'down') {
+                if (rows.length && rows[rows.length - 1].end === null) return;
+                rows.push({ start: ts, end: null, interrupted: false });
+            } else if (rows.length && rows[rows.length - 1].end === null) {
+                rows[rows.length - 1].end = ts;
+            }
+            // 最近有动作的键（含已存在的通道）移到最上面：Map 末尾 = 最新，绘制时反转
+            const keys = [...tl.lanes.keys()];
+            if (keys[keys.length - 1] !== code) {
+                const lane = tl.lanes.get(code);
+                tl.lanes.delete(code); tl.lanes.set(code, lane);
+                ui.timelineViewport.scrollTop = 0;
+            }
+            tlSchedule();
+        }
+
+        function tlBlur() {
+            const t = now();
+            for (const [, lane] of tl.lanes) {
+                const last = lane.rows[lane.rows.length - 1];
+                if (last && last.end === null) { last.end = t; last.interrupted = true; }
+            }
+            ui.timelineTooltip.hidden = true;
+            tlSchedule();
+        }
+
+        function tlClear() {
+            tl.lanes.clear();
+            ui.timelineTooltip.hidden = true;
+            tlSchedule();
+        }
+
+        function setTimelineVisible(v) {
+            if (v === tl.visible) { if (v) tlSchedule(); return; }
+            tl.visible = v;
+            if (v) { tl.last = -Infinity; tlClear(); }            // 打开时序图时清空历史，与参考站一致
+            else { if (tl.raf !== undefined) cancelAnimationFrame(tl.raf); tl.raf = undefined; ui.timelineTooltip.hidden = true; }
+        }
+
+        // =====================================================================================
+        // 三、HID 设备能力解析（解析字段、能力判定、状态文案移植自参考站 cn()/ln()/fn()/dn()）
+        // =====================================================================================
+        const MSG = {
+            waiting: '等待设备授权…', reading: '正在读取设备…',
+            none: '未选择设备，可以重新授权。', cancelled: '读取已取消，已显示的信息为部分读取结果。',
+            disconnected: '设备已断开，重新连接后请再次读取。', timeout: '设备响应超时，请关闭其他占用设备的程序后重试。',
+            access: '无法访问设备。请检查浏览器权限、关闭其他占用设备的程序并重新连接。',
+            invalid: '设备返回的数据无效或过大，已停止读取。', partial: 'USB 描述符已读取；部分字符串仍不可用。',
+            hintHid: '请在浏览器授权窗口中选择键盘。', hintUsb: '仅限 USB 连接，请在授权窗口中选择同一把键盘。',
+            noWebHid: '当前浏览器或页面环境无法使用 WebHID。', noWebUsb: '当前浏览器或页面环境无法使用 WebUSB。',
+            insecure: '请在 HTTPS 或 localhost 页面使用桌面版 Chrome 或 Edge 读取设备。',
+            noEndpoints: '未提供端点信息', notExposed: 'Chrome 或设备未公开', noString: '设备未定义该字符串', notProvided: '未提供',
+            detected: '已检出声明'
+        };
+        const CAPS = [
+            ['keyboard', 'Keyboard', 'Generic Desktop · 0x0001:0x0006', '用于正常打字。为保护输入隐私，浏览器限制直接访问，因此这里不检测是否支持。'],
+            ['consumer', 'Consumer Control', 'Consumer · 0x000C:0x0001', '消费类控制应用集合：用于媒体播放、音量调节、应用启动等控制输入。检出此集合，不代表下面列出的各项功能均已声明或实现。'],
+            ['system', 'System Control', 'Generic Desktop · 0x0001:0x0080', '系统控制应用集合：用于电源、休眠、唤醒等系统操作。本项仅检查集合声明，不会实际执行这些操作。'],
+            ['media', 'Transport Controls', 'Consumer · 0x000C', '播放、暂停、停止、上一曲、下一曲和弹出媒体。勾选表示检出其中至少一项用途。\nUsage IDs: 0x00B0, 0x00B1, 0x00B5, 0x00B6, 0x00B7, 0x00B8, 0x00CD'],
+            ['volume', 'Audio Controls', 'Consumer · 0x000C', '音量、静音、低音增强、响度补偿，以及低音和高音的增减调节。勾选表示检出其中至少一项用途。\nUsage IDs: 0x00E0, 0x00E2, 0x00E5, 0x00E7, 0x00E9, 0x00EA, 0x0152, 0x0153, 0x0154, 0x0155'],
+            ['applicationControls', 'Generic GUI Application Controls', 'Consumer · 0x000C', '应用中的搜索、主页、后退、前进、停止加载、刷新和书签，常见于浏览器。勾选表示检出其中至少一项用途。\nUsage IDs: 0x0221, 0x0223, 0x0224, 0x0225, 0x0226, 0x0227, 0x022A'],
+            ['applicationLaunch', 'Application Launch', 'Consumer · 0x000C', '应用启动快捷键，例如计算器、邮件、本机文件浏览和消费类控制配置。勾选表示检出其中至少一项用途。']
+        ];
+        const APP_LAUNCH = Array.from({ length: 75 }, (_, i) => 385 + i).filter(v => v !== 443 && v !== 430);
+        const USB_CLASS = { 0: '未指定设备类', 1: '音频', 2: '通信 / CDC 控制', 3: '人机接口设备（HID）', 5: '物理接口', 6: '图像设备', 7: '打印机', 8: '大容量存储', 9: '集线器', 10: 'CDC 数据', 11: '智能卡', 13: '内容安全', 14: '视频', 15: '个人医疗设备', 16: '音视频', 17: 'Billboard 设备', 18: 'USB Type-C 桥接', 19: 'USB 批量显示（BDP）', 20: 'USB 上的 MCTP', 60: 'I3C 设备', 220: '诊断设备', 224: '无线控制器', 239: '其他设备类', 254: '应用专用', 255: '厂商自定义' };
+
+        const hidState = { devices: [], device: null, parsed: null, via: null, usbDev: null, usb: null, hidRead: false, usbDone: false, busy: false, abort: null, status: '', error: null };
+
+        const V = (n, w = 4) => '0x' + Number(n).toString(16).toUpperCase().padStart(w, '0');
+
+        function flattenCollections(cols = []) { return cols.flatMap(c => [c, ...flattenCollections(c.children)]); }
+        function reportBytes(rep) { return (rep.items || []).reduce((s, it) => s + it.reportSize * it.reportCount, 0) / 8; }
+
+        function findRawHid(dev) {
+            for (const c of flattenCollections(dev.collections)) {
+                if (c.usagePage !== 65376 || c.usage !== 97) continue; // 0xFF60 : 0x0061（VIA/Vial Raw HID）
+                const inp = (c.inputReports || []).find(r => reportBytes(r) === 32);
+                const outp = (c.outputReports || []).find(r => reportBytes(r) === 32);
+                if (inp && outp) return { inputId: inp.reportId, outputId: outp.reportId };
+            }
+            return null;
+        }
+
+        function parseHid(device, devices = [device]) {
+            const cols = devices.flatMap((d, i) => flattenCollections(d.collections).map(c => ({ ...c, interfaceIndex: i })));
+            const inputItems = cols.flatMap(c => (c.inputReports || []).flatMap(r => r.items || []));
+            const hasUsage = (page, usage) => {
+                const full = page * 65536 + usage;
+                return inputItems.some(it => !it.isConstant && ((it.usages && it.usages.includes(full)) || (it.isRange && full >= it.usageMinimum && full <= it.usageMaximum)));
+            };
+            return {
+                vendorId: device.vendorId, productId: device.productId, productName: device.productName,
+                capabilities: {
+                    keyboard: cols.some(c => c.usagePage === 1 && c.usage === 6),
+                    consumer: cols.some(c => c.usagePage === 12 && c.usage === 1),
+                    system: cols.some(c => c.usagePage === 1 && c.usage === 128),
+                    media: [176, 177, 181, 182, 183, 184, 205].some(u => hasUsage(12, u)),
+                    volume: [224, 226, 229, 231, 233, 234, 338, 339, 340, 341].some(u => hasUsage(12, u)),
+                    applicationControls: [545, 547, 548, 549, 550, 551, 554].some(u => hasUsage(12, u)),
+                    applicationLaunch: APP_LAUNCH.some(u => hasUsage(12, u))
+                },
+                collections: cols.map(c => ({
+                    interfaceIndex: c.interfaceIndex, usagePage: V(c.usagePage), usage: V(c.usage),
+                    reports: ['input', 'output', 'feature'].flatMap(type => (c[type + 'Reports'] || []).map(r => ({
+                        type, reportId: r.reportId, bytes: reportBytes(r),
+                        usages: (r.items || []).filter(it => !it.isConstant).map(it => it.isRange ? { minimum: V(it.usageMinimum, 8), maximum: V(it.usageMaximum, 8) } : (it.usages || []).map(u => V(u, 8)))
+                    })))
+                }))
+            };
+        }
+
+        function parseUsb(dev) {
+            return {
+                vendorId: dev.vendorId, productId: dev.productId, manufacturer: dev.manufacturerName, productName: dev.productName,
+                revision: `${dev.deviceVersionMajor}.${dev.deviceVersionMinor}.${dev.deviceVersionSubminor}`,
+                interfaces: (dev.configurations || []).flatMap(cfg => (cfg.interfaces || []).flatMap(intf => (intf.alternates || []).map(alt => ({
+                    configuration: cfg.configurationValue, interface: intf.interfaceNumber, alternate: alt.alternateSetting,
+                    class: V(alt.interfaceClass, 2), subclass: V(alt.interfaceSubclass, 2), protocol: V(alt.interfaceProtocol, 2),
+                    name: alt.interfaceName || '',
+                    endpoints: (alt.endpoints || []).map(ep => ({ address: V(ep.endpointNumber | (ep.direction === 'in' ? 128 : 0), 2), direction: ep.direction, type: ep.type, packetSize: ep.packetSize }))
+                }))))
+            };
+        }
+
+        function classNames(it) {
+            const cls = Number(it.class), sub = Number(it.subclass), proto = Number(it.protocol);
+            const out = [USB_CLASS[cls] || '未收录含义', '未收录含义', '未收录含义'];
+            if (cls === 255) out[1] = out[2] = '厂商自定义';
+            if (cls === 3) {
+                out[1] = { 0: '无子类', 1: '启动接口（Boot）' }[sub] || '未收录含义';
+                if (sub === 1) out[2] = { 0: '无启动协议', 1: '启动键盘协议', 2: '启动鼠标协议' }[proto] || '未收录含义';
+                else if (sub === 0 && proto === 0) out[2] = '无启动协议';
+            }
+            return out;
+        }
+
+        // ---- VIA / Vial Raw HID 协议（读取协议版本、Vial 键盘 ID）----
+        function vialSession(device, raw, { signal, timeout = 1500 } = {}) {
+            let closed = false, busy = false;
+            return async function send(cmd) {
+                if ((cmd.length !== 1 || cmd[0] !== 1) && !(cmd[0] === 254 && ((cmd.length === 2 && [0, 1].includes(cmd[1])) || (cmd.length === 4 && cmd[1] === 2)))) throw cErr('unsafe-command');
+                if (closed || busy) throw cErr('closed-session');
+                if (signal && signal.aborted) throw cErr('cancelled');
+                busy = true;
+                const buf = new Uint8Array(32); buf.set(cmd);
+                try {
+                    return await new Promise((resolve, reject) => {
+                        let done = false;
+                        const finish = (err, val) => { if (done) return; done = true; clearTimeout(timer); device.removeEventListener('inputreport', onReport); if (signal) signal.removeEventListener('abort', onAbort); err ? reject(err) : resolve(val); };
+                        const onAbort = () => finish(cErr('cancelled'));
+                        const onReport = (e) => {
+                            if (e.reportId !== raw.inputId) return;
+                            if (e.data.byteLength !== 32) return finish(cErr('invalid-response'));
+                            const r = new Uint8Array(e.data.buffer, e.data.byteOffset, e.data.byteLength).slice();
+                            if (cmd[0] !== 1 || [1, 255].includes(r[0])) finish(null, r);
+                        };
+                        const timer = setTimeout(() => finish(cErr('timeout')), timeout);
+                        device.addEventListener('inputreport', onReport);
+                        if (signal) signal.addEventListener('abort', onAbort, { once: true });
+                        Promise.resolve().then(() => { if (signal && signal.aborted) throw cErr('cancelled'); return device.sendReport(raw.outputId, buf); }).catch(e => finish(e));
+                    });
+                } catch (e) { closed = true; throw e; } finally { busy = false; }
+            };
+        }
+
+        // 配列定义字节（XZ 压缩的 Vial 配列 JSON）交给内嵌 Worker 解码，返回 { definition, keys }
+        function decodeVialLayout(buffer, signal) {
+            return new Promise((resolve, reject) => {
+                if (signal && signal.aborted) return reject(cErr('cancelled'));
+                let worker = null, url = null, timer = null;
+                const finish = (err, val) => {
+                    clearTimeout(timer);
+                    if (signal) signal.removeEventListener('abort', onAbort);
+                    if (worker) worker.terminate();
+                    if (url) URL.revokeObjectURL(url);
+                    err ? reject(err) : resolve(val);
+                };
+                const onAbort = () => finish(cErr('cancelled'));
+                try {
+                    url = URL.createObjectURL(new Blob([VIAL_WORKER_SRC], { type: 'text/javascript' }));
+                    worker = new Worker(url);
+                } catch (e) { return finish(cErr('invalid-layout')); }
+                timer = setTimeout(() => finish(cErr('invalid-layout')), 8000);
+                if (signal) signal.addEventListener('abort', onAbort, { once: true });
+                worker.onmessage = (e) => finish(e.data && e.data.error ? cErr('invalid-layout') : null, e.data && e.data.result);
+                worker.onerror = () => finish(cErr('invalid-layout'));
+                try { worker.postMessage(buffer, [buffer.buffer]); } catch (e) { finish(cErr('invalid-layout')); }
+            });
+        }
+
+        // 与参考站 dn() 一致：先读 VIA 协议版本，再读 Vial 版本/键盘 ID，版本 ≤ 6 时读取配列定义并解码
+        async function readViaVial(device, raw, { signal, timeout = 1500, decode, onUpdate = () => {} } = {}) {
+            const s = { via: null, vial: null, uid: null, layoutStatus: 'not-read', definition: null, keys: null };
+            if (!raw) { s.layoutStatus = 'no-raw'; onUpdate(s); return s; }
+            try {
+                if (signal && signal.aborted) throw cErr('cancelled');
+                await device.open();
+                const send = vialSession(device, raw, { signal, timeout });
+                const l = await send([1]);
+                const via = l[1] * 256 + l[2];
+                if (l[0] !== 1 || !via || via === 65535) { s.layoutStatus = 'not-detected'; onUpdate(s); return s; }
+                s.via = via; onUpdate(s);
+                const d = await send([254, 0]);
+                const vial = new DataView(d.buffer, d.byteOffset, d.byteLength).getUint32(0, true);
+                if (vial > 65535 || d[0] === 255 || d.every(v => v === 0) || (d[0] === 254 && d.slice(1).every(v => v === 0))) { s.layoutStatus = 'not-detected'; onUpdate(s); return s; }
+                s.vial = vial;
+                s.uid = [...d.slice(4, 12)].reverse().map(v => v.toString(16).padStart(2, '0')).join('').toUpperCase();
+                onUpdate(s);
+                if (vial > 6) { s.layoutStatus = 'new-version'; onUpdate(s); return s; }
+                s.layoutStatus = 'reading'; onUpdate(s);
+                const p = await send([254, 1]);
+                const size = new DataView(p.buffer, p.byteOffset, p.byteLength).getUint32(0, true);
+                if (!size || size > 131072) throw cErr('invalid-size');
+                const buf = new Uint8Array(size);
+                for (let off = 0; off < size; off += 32) {
+                    const idx = off / 32;
+                    const chunk = await send([254, 2, idx & 255, idx >> 8]);
+                    buf.set(chunk.subarray(0, Math.min(32, size - off)), off);
+                }
+                const res = await decode(buf, signal);
+                if (signal && signal.aborted) throw cErr('cancelled');
+                Object.assign(s, res, { layoutStatus: 'ready' });
+                onUpdate(s);
+                return s;
+            } finally {
+                if (device.opened) { try { await device.close(); } catch (e) {} }
+            }
+        }
+
+        // ---- USB 描述符（设备描述符 + 字符串描述符，经 WebUSB 控制传输读取）----
+        async function readUsbStrings(dev, { signal, timeout = 1500 } = {}) {
+            const res = {
+                manufacturer: dev.manufacturerName || '', productName: dev.productName || '',
+                stringStatus: { manufacturer: dev.manufacturerName ? 'browser' : 'unavailable', productName: dev.productName ? 'browser' : 'unavailable' },
+                stringReadError: null
+            };
+            if (res.manufacturer && res.productName) return res;
+            const shouldOpen = !dev.opened;
+            const withTimeout = (fn, ms) => new Promise((resolve, reject) => {
+                if (signal && signal.aborted) return reject(new Error('cancelled'));
+                let done = false;
+                const fin = (err, val) => { if (done) return; done = true; clearTimeout(timer); if (signal) signal.removeEventListener('abort', onAbort); err ? reject(err) : resolve(val); };
+                const onAbort = () => fin(new Error('cancelled'));
+                const timer = setTimeout(() => fin(new Error('timeout')), ms == null ? timeout : ms);
+                if (signal) signal.addEventListener('abort', onAbort, { once: true });
+                Promise.resolve().then(fn).then(v => fin(null, v), e => fin(e));
+            });
+            const getDescriptor = async (type, index, langId, len = 255) => {
+                const r = await withTimeout(() => dev.controlTransferIn({ requestType: 'standard', recipient: 'device', request: 6, value: type * 256 + index, index: langId }, len));
+                const data = r.data;
+                if (r.status !== 'ok' || !data || data.byteLength < 2 || data.getUint8(1) !== type || data.getUint8(0) > data.byteLength || data.getUint8(0) < 2) throw new Error('invalid-descriptor');
+                return new DataView(data.buffer, data.byteOffset, data.getUint8(0));
+            };
+            try {
+                if (shouldOpen) await withTimeout(async () => { await dev.open(); }, null);
+                const dd = await getDescriptor(1, 0, 0, 18);
+                if (dd.byteLength !== 18) throw new Error('invalid-descriptor');
+                const wanted = [['manufacturer', dd.getUint8(14)], ['productName', dd.getUint8(15)]].filter(([k]) => !res[k]);
+                wanted.forEach(([k, idx]) => { if (!idx) res.stringStatus[k] = 'absent'; });
+                if (wanted.some(([, idx]) => idx)) {
+                    const lang = await getDescriptor(3, 0, 0);
+                    if (lang.byteLength < 4 || lang.byteLength % 2) throw new Error('invalid-descriptor');
+                    const langId = lang.getUint16(2, true);
+                    for (const [k, idx] of wanted) {
+                        if (!idx) continue;
+                        try {
+                            const sv = await getDescriptor(3, idx, langId);
+                            if (sv.byteLength % 2) throw new Error('invalid-descriptor');
+                            res[k] = new TextDecoder('utf-16le', { fatal: true }).decode(new Uint8Array(sv.buffer, sv.byteOffset + 2, sv.byteLength - 2));
+                            res.stringStatus[k] = res[k] ? 'descriptor' : 'absent';
+                        } catch (e) {
+                            if (e.message === 'timeout' || e.message === 'cancelled') throw e;
+                            res.stringReadError = 'unavailable';
+                        }
+                    }
+                }
+            } catch (e) {
+                res.stringReadError = (e.message === 'timeout' || e.message === 'cancelled') ? e.message : 'unavailable';
+            } finally {
+                if (shouldOpen && dev.opened) { try { await withTimeout(() => dev.close(), 500); } catch (e) { if (!res.stringReadError) res.stringReadError = 'unavailable'; } }
+            }
+            return res;
+        }
+
+        function mapHidError(e) {
+            if (!e) return MSG.access;
+            if (e.name === 'NotFoundError') return MSG.none;
+            if (e.code === 'cancelled' || e.name === 'AbortError') return MSG.cancelled;
+            if (e.code === 'timeout') return MSG.timeout;
+            if (['invalid-response', 'invalid-size', 'invalid-layout'].includes(e.code)) return MSG.invalid;
+            return MSG.access;
+        }
+
+        // ---- 渲染 ----
+        function usbSection(title, parent) { const sec = h('section'); sec.append(h('h3', title)); parent.append(sec); return sec; }
+        function usbFields(parent, rows) {
+            const dl = h('dl', null, 'usb-fields'); const map = new Map();
+            rows.forEach(([k, v]) => { const dd = h('dd', v == null ? MSG.notProvided : String(v)); map.set(k, dd); dl.append(h('dt', k), dd); });
+            parent.append(dl); return map;
+        }
+        function usbDetails(parent, title, value) { const det = h('details'); det.append(h('summary', title), h('pre', JSON.stringify(value, null, 2))); parent.append(det); }
+        function placeUsbTip(el) {
+            const tip = el.querySelector('.usb-usage-tooltip');
+            if (!tip || !tip.getClientRects().length) return;
+            const r = el.getBoundingClientRect(), box = document.body.getBoundingClientRect();
+            const tw = tip.getBoundingClientRect().width, th = tip.getBoundingClientRect().height;
+            tip.style.left = Math.max(box.left + 12, Math.min(r.left, box.right - tw - 12)) + 'px';
+            tip.style.top = Math.max(8, r.bottom + th <= window.innerHeight - 12 ? r.bottom : r.top - th) + 'px';
+        }
+
+        function renderCapabilities(parent, p) {
+            const dl = h('dl', null, 'usb-fields usb-usages');
+            CAPS.forEach(([key, name, usageId, desc]) => {
+                if (key === 'keyboard' || !p.capabilities[key]) return;
+                const dt = h('dt', null, 'usb-usage-help');
+                const span = h('span', name, 'usb-usage-name'); span.tabIndex = 0;
+                const tip = h('span', desc, 'usb-usage-tooltip'); tip.id = 'usb-usage-help-' + key; tip.setAttribute('role', 'tooltip');
+                span.setAttribute('aria-describedby', tip.id);
+                const info = h('span', 'ⓘ', 'usb-usage-info'); info.setAttribute('aria-hidden', 'true');
+                span.append(info); dt.append(span, h('small', usageId, 'usb-usage-id'), tip);
+                dt.addEventListener('pointerenter', () => placeUsbTip(dt)); span.addEventListener('focus', () => placeUsbTip(dt));
+                const dd = h('dd', null, 'usb-usage-help');
+                const icon = h('span', '✓', 'usb-result-icon is-detected'); icon.setAttribute('role', 'img'); icon.setAttribute('aria-label', MSG.detected); icon.tabIndex = 0;
+                const st = h('span', MSG.detected, 'usb-usage-tooltip'); st.id = 'usb-usage-status-' + key; st.setAttribute('role', 'tooltip');
+                icon.setAttribute('aria-describedby', st.id);
+                dd.append(icon, st); dd.addEventListener('pointerenter', () => placeUsbTip(dd)); icon.addEventListener('focus', () => placeUsbTip(dd));
+                dl.append(dt, dd);
+            });
+            parent.append(dl);
+        }
+
+        // Vial 配列图：逐键绘制矩形（含宽度/高度/第二矩形/旋转），标注为矩阵坐标
+        function buildVialLayoutSvg(keys) {
+            const svg = svgEl('svg', { role: 'img', 'aria-label': 'Vial 键盘配列', class: 'usb-layout' });
+            let minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
+            for (const k of keys) {
+                const g = svgEl('g', { transform: `rotate(${k.rotation_angle} ${k.rotation_x} ${k.rotation_y})` });
+                const rects = [[k.x, k.y, k.width, k.height]];
+                if (k.width2 > 0 && k.height2 > 0 && (k.x2 || k.y2 || k.width2 !== k.width || k.height2 !== k.height)) rects.unshift([k.x + k.x2, k.y + k.y2, k.width2, k.height2]);
+                const rad = k.rotation_angle * Math.PI / 180;
+                for (const [rx, ry, w, h] of rects) {
+                    for (const [px, py] of [[rx, ry], [rx + w, ry], [rx, ry + h], [rx + w, ry + h]]) {
+                        const X = k.rotation_x + (px - k.rotation_x) * Math.cos(rad) - (py - k.rotation_y) * Math.sin(rad);
+                        const Y = k.rotation_y + (px - k.rotation_x) * Math.sin(rad) + (py - k.rotation_y) * Math.cos(rad);
+                        minX = Math.min(minX, X); maxX = Math.max(maxX, X); minY = Math.min(minY, Y); maxY = Math.max(maxY, Y);
+                    }
+                    if (!k.decal) g.append(svgEl('rect', { x: rx + 0.04, y: ry + 0.04, width: Math.max(0.01, w - 0.08), height: Math.max(0.01, h - 0.08), rx: 0.06 }));
+                }
+                const labels = k.labels || [];
+                const txt = String(labels[0] || labels.find(Boolean) || '');
+                g.append(svgEl('title', {}, labels.filter(Boolean).join(' · ')));
+                g.append(svgEl('text', { x: k.x + k.width / 2, y: k.y + k.height / 2, 'text-anchor': 'middle', 'dominant-baseline': 'central' }, txt.slice(0, 20)));
+                svg.append(g);
+            }
+            svg.setAttribute('viewBox', `${minX - 0.15} ${minY - 0.15} ${maxX - minX + 0.3} ${maxY - minY + 0.3}`);
+            return svg;
+        }
+
+        function renderVialLayoutSection(g) {
+            const { definition, keys } = g;
+            const sec = usbSection('Vial 键盘配列', ui.usbResults);
+            sec.append(h('p', `矩阵：${definition.matrix.rows} 行 × ${definition.matrix.cols} 列`));
+            sec.append(buildVialLayoutSvg(keys));
+            sec.append(h('p', '物理配列定义；标注为矩阵坐标，并非当前改键结果。图中显示所有可选配列，可能存在重叠。'));
+            const btn = h('button', '下载配列 JSON'); btn.type = 'button'; btn.id = 'usb-download-layout';
+            btn.addEventListener('click', () => {
+                const url = URL.createObjectURL(new Blob([JSON.stringify(definition, null, 2)], { type: 'application/json' }));
+                const a = h('a'); a.href = url; a.download = 'vial-layout.json'; a.click();
+                setTimeout(() => URL.revokeObjectURL(url), 1000);
+            });
+            sec.append(btn);
+            usbDetails(sec, '配列定义 JSON', definition);
+        }
+
+        function renderUsbPart() {
+            const W = hidState.usb;
+            if (!W) return;
+            const sec = usbSection('USB 描述符设备（单独选择）', ui.usbDescResults); sec.id = 'usb-identity';
+            const strOf = (k) => W[k] || (W.stringStatus && W.stringStatus[k] === 'absent' ? MSG.noString : MSG.notExposed);
+            usbFields(sec, [
+                ['产品字符串（USB iProduct）', strOf('productName')],
+                ['USB VID / PID', `${V(W.vendorId)} / ${V(W.productId)}`],
+                ['厂商字符串（USB iManufacturer）', strOf('manufacturer')],
+                ['USB 设备修订号（bcdDevice）', W.revision]
+            ]);
+            if (W.stringReadError) sec.append(h('p', 'Chrome 未提供全部 USB 字符串，直接读取描述符也未能取回。浏览器或系统可能限制了访问；其他结果仍然可用。'));
+            sec.append(h('p', '此修订号由厂商定义，不一定是固件版本。HID 报告与 USB 端点属于不同描述符。'));
+            const wrap = h('div', null, 'usb-table-wrap');
+            const table = h('table');
+            table.append(h('caption', 'USB 接口与端点'));
+            const tr = h('tr'); ['配置 / 接口 / 备用设置', '类 / 子类 / 协议', '端点'].forEach(t => { const th = h('th', t); th.scope = 'col'; tr.append(th); });
+            const thead = h('thead'); thead.append(tr); table.append(thead);
+            const tbody = h('tbody');
+            W.interfaces.forEach(it => {
+                const row = h('tr');
+                row.append(h('td', `${it.configuration} / ${it.interface} / ${it.alternate}`));
+                const codes = [it.class, it.subclass, it.protocol];
+                const td = h('td'); classNames(it).forEach((nm, i) => td.append(h('div', `${nm} (${codes[i]})`)));
+                row.append(td);
+                row.append(h('td', it.endpoints.map(e => `${e.address} ${e.direction} · ${e.type} · ${e.packetSize} B`).join('\n') || MSG.noEndpoints));
+                tbody.append(row);
+            });
+            table.append(tbody); wrap.append(table); sec.append(wrap);
+            if (!W.interfaces.length) sec.append(h('p', MSG.noEndpoints));
+        }
+
+        function renderHID() {
+            ui.usbResults.replaceChildren();
+            ui.usbDescResults.replaceChildren();
+            const p = hidState.parsed;
+            if (p) {
+                const sec = usbSection('HID 设备', ui.usbResults);
+                const rows = [
+                    ['设备名称', p.productName || MSG.notExposed],
+                    ['VID / PID', `${V(p.vendorId)} / ${V(p.productId)}`]
+                ];
+                if (hidState.via && hidState.via.via != null) rows.push(['VIA 协议版本', String(hidState.via.via)]);
+                if (hidState.via && hidState.via.vial != null) rows.push(['Vial 协议版本', String(hidState.via.vial)]);
+                if (hidState.via && hidState.via.vial != null && hidState.via.uid) rows.push(['Vial 键盘 ID', hidState.via.uid]);
+                usbFields(sec, rows);
+                if (CAPS.some(([k]) => k !== 'keyboard' && p.capabilities[k])) {
+                    const fs = usbSection('键盘功能', ui.usbResults);
+                    renderCapabilities(fs, p);
+                    fs.append(h('p', '这些是描述符声明，不是功能实测。用途范围可能声明了比键盘实际实现更多的控制项；操作系统的快捷键也可能启动应用。'));
+                }
+                usbDetails(sec, 'HID 集合与报告', p.collections);
+                if (hidState.via && hidState.via.definition) renderVialLayoutSection(hidState.via);
+                ui.usbResults.append(h('p', '结果依据浏览器公开的 HID 描述符。已检出表示存在相应集合、用途或包含该用途的范围声明，不等同于功能实测通过。', 'usb-footnote'));
+            }
+            renderUsbPart();
+            refreshHidControls();
+        }
+
+        function refreshHidControls() {
+            const s = hidState, secure = !!window.isSecureContext, hasHid = !!navigator.hid, hasUsb = !!navigator.usb;
+            ui.usbReadHid.hidden = s.hidRead;
+            ui.usbReadDesc.hidden = !s.hidRead || s.usbDone;
+            ui.usbDescActions.hidden = !s.hidRead || s.usbDone;
+            ui.usbReadHid.disabled = s.busy || !secure || !hasHid;
+            ui.usbReadDesc.disabled = s.busy || !secure || !hasUsb;
+            ui.usbCancel.hidden = !s.busy;
+            ui.usbStatus.textContent = s.status || '';
+            ui.usbStatus.hidden = !s.status;
+            ui.usbHint.textContent = s.usbDone ? MSG.hintUsb : MSG.hintHid;
+            ui.usbHint.hidden = s.usbDone || s.status === MSG.reading || !secure || !(s.usbDone ? hasUsb : hasHid);
+            const avail = [];
+            if (secure) {
+                if (!s.hidRead && !hasHid) avail.push(MSG.noWebHid);
+                if (s.hidRead && !s.usbDone && !hasUsb) avail.push(MSG.noWebUsb);
+            } else avail.push(MSG.insecure);
+            ui.usbAvail.textContent = avail.join(' ');
+            ui.usbAvail.hidden = !avail.length;
+        }
+
+        function resetHidState() {
+            hidState.devices = []; hidState.device = null; hidState.parsed = null; hidState.via = null;
+            hidState.usbDev = null; hidState.usb = null; hidState.hidRead = false; hidState.usbDone = false;
+            hidState.status = ''; hidState.error = null;
+        }
+
+        async function readHID() {
+            if (hidState.busy || hidState.usbDone) return;
+            if (!navigator.hid) return;
+            const s = hidState;
+            s.busy = true; s.error = null; s.abort = new AbortController();
+            const signal = s.abort.signal;
+            let timer = null;
+            s.status = MSG.waiting; refreshHidControls();
+            try {
+                const devices = await navigator.hid.requestDevice({ filters: [] });
+                if (signal.aborted) throw cErr('cancelled');
+                if (!devices || !devices.length) { s.status = MSG.none; return; }
+                const device = devices.find(d => findRawHid(d)) || devices[0];
+                s.devices = devices; s.device = device; s.parsed = parseHid(device, devices); s.via = null;
+                s.usbDev = null; s.usb = null; s.hidRead = true; s.usbDone = false;
+                s.status = MSG.reading; refreshHidControls(); renderHID();
+                timer = setTimeout(() => { s.error = MSG.timeout; if (s.abort) s.abort.abort(); }, 45000);
+                await readViaVial(device, findRawHid(device), {
+                    signal, decode: decodeVialLayout,
+                    onUpdate: (v) => { if (!signal.aborted) { s.via = { ...v }; renderHID(); } }
+                });
+                if (signal.aborted) throw cErr('cancelled');
+                s.status = '';
+            } catch (e) {
+                s.status = s.error || mapHidError(e);
+                if (s.via && s.via.layoutStatus === 'reading') { s.via = { ...s.via, layoutStatus: 'not-read' }; renderHID(); }
+            } finally {
+                clearTimeout(timer); s.busy = false; s.abort = null; refreshHidControls(); renderHID();
+            }
+        }
+
+        async function readUSB() {
+            const s = hidState;
+            if (s.busy || !s.hidRead || s.usbDone) return;
+            if (!navigator.usb) return;
+            s.busy = true; s.error = null; s.abort = new AbortController();
+            const signal = s.abort.signal;
+            s.status = MSG.waiting; refreshHidControls();
+            try {
+                const filters = s.device ? [{ vendorId: s.device.vendorId, productId: s.device.productId }] : [];
+                const device = await navigator.usb.requestDevice({ filters });
+                if (signal.aborted) throw cErr('cancelled');
+                s.usbDev = device; s.usb = parseUsb(device); renderHID();
+                s.status = MSG.reading; refreshHidControls(); renderHID();
+                const str = await readUsbStrings(device, { signal });
+                if (signal.aborted) throw cErr('cancelled');
+                s.usb = { ...s.usb, ...str };
+                s.usbDone = !s.usb.stringReadError;
+                renderHID();
+                s.status = s.usb.stringReadError ? MSG.partial : '';
+            } catch (e) {
+                s.status = s.error || mapHidError(e);
+            } finally {
+                s.busy = false; s.abort = null; refreshHidControls(); renderHID();
+            }
+        }
+
+        function onDeviceDisconnect(e) {
+            const s = hidState; let hit = false;
+            if (s.devices.includes(e.device)) {
+                s.devices = []; s.device = null; s.parsed = null; s.via = null; s.usbDev = null; s.usb = null; s.hidRead = false; s.usbDone = false; hit = true;
+            } else if (e.device === s.usbDev) {
+                s.usbDev = null; s.usb = null; s.usbDone = false; hit = true;
+            }
+            if (!hit) return;
+            s.error = s.status = MSG.disconnected;
+            if (s.abort) s.abort.abort();
+            refreshHidControls(); renderHID();
+        }
+
+        // =====================================================================================
+        // 面板、标签页与对外钩子
+        // =====================================================================================
+        function timelineVisible() { return state.tab === 'timeline' && !ui.panes.timeline.hidden; }
+
+        function switchTab(tab) {
+            state.tab = TABS.includes(tab) ? tab : 'recent';
+            ui.tabs.forEach(t => { const on = t.dataset.tab === state.tab; t.classList.toggle('active', on); t.setAttribute('aria-selected', String(on)); });
+            TABS.forEach(k => { ui.panes[k].hidden = k !== state.tab; });
+            if (state.tab !== 'chatter') hideKeyTip();
+            setTimelineVisible(timelineVisible());
+        }
+
+        function onPress(code, name, pulse) {
+            ui.lastKey.textContent = name;
+            if (pulse) return;
+            chatterPress(code, name);
+            tlEvent(code, name, 'down', now());
+        }
+
+        function onRelease(code, name, pulse) {
+            if (pulse) return;
+            tlEvent(code, name, 'up', now());
+        }
+
+        function onBlur() {
+            tlBlur();
+            hideKeyTip();
+        }
+
+        function onThemeChange() {
+            markChatterKeys();
+            let i = 0;
+            for (const [, lane] of tl.lanes) lane.color = laneColor(i++);   // 浅色主题下提高线条对比度
+            if (timelineVisible()) tlSchedule();
+        }
+
+        function reset() {
+            clearChatter();
+            tlClear();
+            if (hidState.abort) hidState.abort.abort();
+            resetHidState();
+            renderHID();
+            ui.lastKey.textContent = '-';
+        }
+
+        // ---------------- 事件绑定 ----------------
+        function initChatter() {
+            applyThreshold(loadThreshold());
+            ui.thInput.value = String(chatter.threshold);
+
+            ui.chatterSettings.addEventListener('click', () => {
+                ui.thInput.value = String(chatter.threshold);
+                ui.thError.hidden = true;
+                ui.thDialog.showModal();
+                ui.thInput.focus(); ui.thInput.select();
+            });
+            ui.thCancel.addEventListener('click', () => ui.thDialog.close());
+            ui.thForm.addEventListener('submit', (e) => {
+                e.preventDefault();
+                const raw = ui.thInput.value.trim();
+                const n = raw === '' ? NaN : Number(raw);
+                if (!Number.isInteger(n) || n < CH_MIN || n > CH_MAX) { ui.thError.hidden = false; ui.thInput.focus(); return; }
+                ui.thError.hidden = true;
+                applyThreshold(n);
+                ui.thDialog.close();
+            });
+            ui.thInput.addEventListener('input', () => { ui.thError.hidden = true; });
+            ui.chatterClear.addEventListener('click', () => { clearChatter(); ui.chatterClear.blur(); });
+            ui.keyClose.addEventListener('click', () => ui.keyDialog.close());
+
+            // 悬浮提示：键盘按键 / 抖动记录 / 疑似连击条目 / 提示本身
+            document.addEventListener('pointerover', (e) => {
+                const el = e.target.closest && e.target.closest('[data-chatter-details]');
+                if (el || ui.keyTooltip.contains(e.target)) clearTimeout(keyTipTimer);
+                if (el && el !== keyTipTarget) showKeyTip(el);
+            });
+            document.addEventListener('pointerout', (e) => {
+                if (keyTipTarget && !keyTipTarget.contains(e.relatedTarget) && !ui.keyTooltip.contains(e.relatedTarget)) {
+                    clearTimeout(keyTipTimer);
+                    keyTipTimer = setTimeout(() => { if (!ui.keyTooltip.contains(document.activeElement)) hideKeyTip(); }, 150);
+                }
+            });
+            ui.keyTooltip.addEventListener('pointerleave', () => { if (!ui.keyTooltip.contains(document.activeElement)) hideKeyTip(); });
+            document.addEventListener('focusin', (e) => { if (e.target.matches && e.target.matches('[data-chatter-details]')) showKeyTip(e.target); });
+            document.addEventListener('focusout', (e) => {
+                if ((e.target === keyTipTarget || ui.keyTooltip.contains(e.target)) && e.relatedTarget !== keyTipTarget && !ui.keyTooltip.contains(e.relatedTarget)) hideKeyTip();
+            });
+            document.addEventListener('click', (e) => {
+                const el = e.target.closest && e.target.closest('[data-chatter-details]');
+                if (el) openKeyDialog(el);
+            });
+            ['keydown', 'keyup'].forEach(type => window.addEventListener(type, (e) => {
+                if (ui.keyDialog.open || ui.thDialog.open) { e.stopPropagation(); return; }
+                if (type === 'keydown' && e.key === 'Escape' && keyTipTarget) {
+                    if (ui.keyTooltip.contains(e.target) && keyTipTarget) keyTipTarget.focus({ preventScroll: true });
+                    hideKeyTip(); e.stopPropagation(); return;
+                }
+                if (ui.keyTooltip.contains(e.target)) { e.stopPropagation(); return; }
+                if (e.target.matches && e.target.matches('[data-chatter-details]') && ['Enter', ' ', 'Tab'].includes(e.key)) {
+                    e.stopPropagation();
+                    if (e.key !== 'Tab') { e.preventDefault(); if (type === 'keydown' && !e.repeat) openKeyDialog(e.target); }
+                }
+            }, true));
+            window.addEventListener('blur', hideKeyTip);
+            window.addEventListener('resize', hideKeyTip);
+            window.addEventListener('scroll', hideKeyTip, true);
+        }
+
+        function initTimeline() {
+            ui.timelineSpans.forEach(btn => btn.addEventListener('click', () => {
+                const v = Number(btn.dataset.timelineSpan);
+                tl.D = v;
+                ui.timelineSpans.forEach(b => b.setAttribute('aria-pressed', String(b === btn)));
+                ui.timelineSvg.setAttribute('aria-label', `最近${v / 1000}秒的多按键时序图`);
+                ui.timelineTooltip.hidden = true;
+                tlRender();
+                btn.blur();
+            }));
+            buildTimelineAxis();
+            ui.timelineClose.addEventListener('click', () => { switchTab('recent'); });
+            ui.timelineViewport.addEventListener('scroll', () => { if (timelineVisible()) updateTimelineAxis(tl.lanes.size); }, { passive: true });
+            window.addEventListener('resize', () => { if (timelineVisible()) updateTimelineAxis(tl.lanes.size); });
+            ui.timelineSvg.addEventListener('pointermove', (e) => {
+                const code = e.target && e.target.dataset ? e.target.dataset.code : null;
+                const lane = code ? tl.lanes.get(code) : null;
+                ui.timelineTooltip.hidden = !lane;
+                if (!lane) return;
+                const last = lane.rows[lane.rows.length - 1];
+                ui.timelineTooltip.textContent = lane.label + (last && last.interrupted ? ' · 失焦中断' : '');
+                ui.timelineTooltip.style.left = Math.min(e.clientX + 14, window.innerWidth - 180) + 'px';
+                ui.timelineTooltip.style.top = Math.max(8, e.clientY - 36) + 'px';
+                ui.timelineTooltip.style.borderColor = lane.color;
+            });
+            ui.timelineSvg.addEventListener('pointerleave', () => { ui.timelineTooltip.hidden = true; });
+            document.addEventListener('visibilitychange', () => { if (document.hidden) tlBlur(); });
+        }
+
+        function initHID() {
+            if (navigator.hid) navigator.hid.addEventListener('disconnect', onDeviceDisconnect);
+            if (navigator.usb) navigator.usb.addEventListener('disconnect', onDeviceDisconnect);
+            window.addEventListener('pagehide', () => { if (hidState.abort) hidState.abort.abort(); });
+            ui.usbReadHid.addEventListener('click', readHID);
+            ui.usbReadDesc.addEventListener('click', readUSB);
+            ui.usbCancel.addEventListener('click', () => { if (hidState.abort) hidState.abort.abort(); });
+            ui.usbResults.addEventListener('scroll', () => { ui.usbResults.querySelectorAll('.usb-usage-help').forEach(placeUsbTip); });
+            renderHID();
+        }
+
+        function init() {
+            ui.tabs.forEach(t => t.addEventListener('click', () => { switchTab(t.dataset.tab); t.blur(); }));
+            initChatter();
+            initTimeline();
+            initHID();
+            updateChatterCount();
+        }
+
+        init();
+
+        return { onPress, onRelease, onBlur, onThemeChange, reset };
+    })();
     const init = () => {
         const setTheme = t => {
             document.documentElement.setAttribute('data-theme', t);
             DOM.theme.checked = t === 'light'; DOM.themeText.textContent = t === 'light' ? '浅色' : '深色';
             localStorage.setItem('kbtest-theme', t); 
             UIUpdater.drawChart();
+            Diagnostics.onThemeChange();
         };
         DOM.theme.addEventListener('change', e => setTheme(e.target.checked ? 'light' : 'dark'));
         setTheme(localStorage.getItem('kbtest-theme') || 'dark');
@@ -973,29 +2331,15 @@
         document.addEventListener('mouseup', e => EventListeners.onMouse(e, 'release'));
         document.addEventListener('wheel', EventListeners.onWheel, {passive:false});
         document.addEventListener('mousemove', e => DOM.mouseXY.textContent = `X: ${e.screenX} Y: ${e.screenY}`);
-        window.addEventListener('blur', () => document.querySelectorAll('.key.active').forEach(el => el.classList.remove('active')));
+        window.addEventListener('blur', () => {
+            document.querySelectorAll('.key.active').forEach(el => el.classList.remove('active'));
+            Diagnostics.onBlur();
+        });
         DOM.reset.addEventListener('click', EventListeners.onReset);
         document.addEventListener('contextmenu', e => e.preventDefault());
         document.onkeydown = e => { if(e.keyCode==123||e.keyCode==116) return false; };
     };
     document.addEventListener('DOMContentLoaded', init);
-</script>
-<script>
-    // 禁用开发者工具和右键
-    function isDevToolsOpen(){
-        if(window.outerHeight-window.innerHeight>160)return true;
-        try{console.profile();console.profileEnd();return console.clear&&console.clear();}catch(e){return true;}
-        return false;
-    }
-    if(isDevToolsOpen())window.location.href='about:blank';
-    setInterval(function(){if(isDevToolsOpen())window.location.href='about:blank';},100);
-    
-    document.addEventListener('contextmenu',function(e){e.preventDefault();});
-    document.onkeydown = function(e) {
-        if (e.keyCode == 123 || (e.ctrlKey && e.shiftKey && e.keyCode == 73) || (e.ctrlKey && e.keyCode == 85)) {
-            return false;
-        }
-    };
 </script>
 </body>
 </html>
